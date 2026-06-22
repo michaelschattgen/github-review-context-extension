@@ -20,7 +20,8 @@ function App() {
         <div className="checklist" aria-label="How to use the extension">
           <p>1. Open a GitHub pull request</p>
           <p>2. Expand unresolved review threads</p>
-          <p>3. Click <code>Copy AI review context</code></p>
+          <p>3. Curate the threads you want to include</p>
+          <p>4. Click <code>Copy AI review context</code></p>
         </div>
 
         <ReviewContextSettingsPanel

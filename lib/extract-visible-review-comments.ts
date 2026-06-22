@@ -1,4 +1,7 @@
-import { isReviewCommentSelected } from "./content/review-comment-selection";
+import {
+  isReviewCommentSelected,
+  isSelectableReviewComment,
+} from "./content/review-comment-selection";
 
 export type VisibleReviewComment = {
   author: string | null;
@@ -6,6 +9,7 @@ export type VisibleReviewComment = {
   filePath: string | null;
   lineNumber: number | null;
   lineRange: LineRange | null;
+  lineRanges: LineRange[];
   url: string | null;
   isResolved: boolean;
 };
@@ -48,20 +52,26 @@ function extractComment(element: HTMLElement): VisibleReviewComment | null {
     return null;
   }
 
+  if (!isSelectableReviewComment(element)) {
+    return null;
+  }
+
   const body = extractCommentBody(element);
 
   if (!body) {
     return null;
   }
 
-  const lineRange = extractLineRange(element);
+  const lineRanges = extractLineRanges(element);
+  const lineRange = lineRanges[0] ?? null;
 
   return {
     author: extractAuthor(element),
     body,
     filePath: extractFilePath(element),
-    lineNumber: lineRange?.end ?? null,
+    lineNumber: lineRanges.at(-1)?.end ?? lineRange?.end ?? null,
     lineRange,
+    lineRanges,
     url: extractCommentUrl(element),
     isResolved: isInsideResolvedThread(element),
   };
@@ -240,39 +250,95 @@ function findFileHeaderLinkInPreviousSiblings(element: HTMLElement): HTMLAnchorE
   return null;
 }
 
-function extractLineRange(element: HTMLElement): LineRange | null {
-  const rangeFromCommentPermalink = extractLineRangeFromCommentPermalink(element);
+function extractLineRanges(element: HTMLElement): LineRange[] {
+  const rangesFromThreadPreview = extractLineRangesFromThreadPreview(element);
 
-  if (rangeFromCommentPermalink) {
-    return rangeFromCommentPermalink;
+  if (rangesFromThreadPreview.length > 0) {
+    return rangesFromThreadPreview;
+  }
+
+  const rangesFromCommentPermalink = extractLineRangesFromCommentPermalink(element);
+
+  if (rangesFromCommentPermalink.length > 0) {
+    return rangesFromCommentPermalink;
   }
 
   const rangeFromNearbyDiffRows = extractLineRangeFromNearbyDiffRows(element);
 
   if (rangeFromNearbyDiffRows) {
-    return rangeFromNearbyDiffRows;
+    return [rangeFromNearbyDiffRows];
   }
 
-  const rangeFromLinks = extractLineRangeFromLinks(element);
+  const rangesFromLinks = extractLineRangesFromLinks(element);
 
-  if (rangeFromLinks) {
-    return rangeFromLinks;
+  if (rangesFromLinks.length > 0) {
+    return rangesFromLinks;
   }
 
-  return null;
+  const rangeFromDataset = extractLineRangeFromDataset(element);
+
+  return rangeFromDataset ? [rangeFromDataset] : [];
 }
 
-function extractLineRangeFromCommentPermalink(element: HTMLElement): LineRange | null {
-  const link =
-    element.querySelector<HTMLAnchorElement>('a[href*="#discussion_r"]') ??
-    element.querySelector<HTMLAnchorElement>('a[href*="#pullrequestreview-"]') ??
-    element.querySelector<HTMLAnchorElement>('a[href*="#r"]');
+function extractLineRangesFromThreadPreview(element: HTMLElement): LineRange[] {
+  const thread = element.closest<HTMLElement>("review-thread-collapsible, .js-resolvable-timeline-thread-container");
 
-  if (!link?.href) {
+  if (!thread) {
+    return [];
+  }
+
+  const explicitPreviewRange = extractExplicitPreviewRange(thread);
+
+  if (explicitPreviewRange) {
+    return [explicitPreviewRange];
+  }
+
+  const diffRows = Array.from(
+    thread.querySelectorAll<HTMLElement>("deferred-diff-lines [data-line-number]"),
+  )
+    .map((lineCell) => Number(lineCell.getAttribute("data-line-number")))
+    .filter((lineNumber) => Number.isFinite(lineNumber));
+
+  if (diffRows.length === 0) {
+    return [];
+  }
+
+  return mergeOverlappingRanges(diffRows.map((lineNumber) => ({ start: lineNumber, end: lineNumber })));
+}
+
+function extractExplicitPreviewRange(thread: HTMLElement): LineRange | null {
+  const startText = thread.querySelector<HTMLElement>(".js-multi-line-preview-start")?.innerText.trim();
+  const endText = thread.querySelector<HTMLElement>(".js-multi-line-preview-end")?.innerText.trim();
+  const start = Number(startText);
+  const end = Number(endText);
+
+  if (!Number.isFinite(start) || !Number.isFinite(end)) {
     return null;
   }
 
-  return extractLineRangeFromText(link.href);
+  return normalizeLineRange(start, end);
+}
+
+function extractLineRangesFromCommentPermalink(element: HTMLElement): LineRange[] {
+  const link =
+    element.querySelector<HTMLAnchorElement>('a[href*="#discussion_r"]') ??
+    element.querySelector<HTMLAnchorElement>('a[href*="#pullrequestreview-"]') ??
+    element.querySelector<HTMLAnchorElement>('a[href*="#r"]') ??
+    element.querySelector<HTMLAnchorElement>('.js-timestamp[href*="#discussion_r"]');
+
+  if (!link?.href) {
+    const datasetRange = extractLineRangeFromDataset(element);
+    return datasetRange ? [datasetRange] : [];
+  }
+
+  const ranges = extractLineRangesFromText(link.href);
+
+  if (ranges.length > 0) {
+    return ranges;
+  }
+
+  const datasetRange = extractLineRangeFromDataset(element);
+  return datasetRange ? [datasetRange] : [];
 }
 
 function extractLineRangeFromNearbyDiffRows(element: HTMLElement): LineRange | null {
@@ -300,36 +366,61 @@ function extractLineRangeFromNearbyDiffRows(element: HTMLElement): LineRange | n
   };
 }
 
-function extractLineRangeFromLinks(element: HTMLElement): LineRange | null {
-  const links = Array.from(element.querySelectorAll<HTMLAnchorElement>('a[href*="#diff-"]'));
+function extractLineRangesFromLinks(element: HTMLElement): LineRange[] {
+  const links = Array.from(
+    element.querySelectorAll<HTMLAnchorElement>('a[href*="#diff-"], a[href*="#discussion_r"]'),
+  );
+
+  const ranges: LineRange[] = [];
 
   for (const link of links) {
-    const range = extractLineRangeFromText(link.href);
+    const linkRanges = extractLineRangesFromText(link.href);
 
-    if (range) {
-      return range;
+    if (linkRanges.length > 0) {
+      ranges.push(...linkRanges);
     }
   }
 
-  return null;
+  return mergeOverlappingRanges(ranges);
 }
 
-function extractLineRangeFromText(text: string): LineRange | null {
-  const rangeMatch = text.match(/[RL](\d+)-[RL](\d+)$/);
+function extractLineRangeFromDataset(element: HTMLElement): LineRange | null {
+  const discussionNode = element.closest<HTMLElement>('[id^="discussion_r"], [data-line-number]');
+  const inlineCommentsContainer = element.closest<HTMLElement>(".js-inline-comments-container");
+  const lineNumberSource =
+    discussionNode?.querySelector<HTMLElement>("[data-line-number]") ??
+    inlineCommentsContainer?.previousElementSibling?.querySelector<HTMLElement>("[data-line-number]");
+  const lineNumber = Number(lineNumberSource?.getAttribute("data-line-number"));
 
-  if (rangeMatch) {
-    return normalizeLineRange(Number(rangeMatch[1]), Number(rangeMatch[2]));
+  if (!Number.isFinite(lineNumber)) {
+    return null;
   }
 
-  const singleLineMatch = text.match(/[RL](\d+)$/);
+  return normalizeLineRange(lineNumber, lineNumber);
+}
 
-  if (singleLineMatch) {
-    const line = Number(singleLineMatch[1]);
+function extractLineRangesFromText(text: string): LineRange[] {
+  const rangeMatches = Array.from(text.matchAll(/[RL](\d+)-[RL](\d+)/g));
 
-    return normalizeLineRange(line, line);
+  if (rangeMatches.length > 0) {
+    return mergeOverlappingRanges(
+      rangeMatches
+        .map((match) => normalizeLineRange(Number(match[1]), Number(match[2])))
+        .filter((range): range is LineRange => range !== null),
+    );
   }
 
-  return null;
+  const singleLineMatches = Array.from(text.matchAll(/[RL](\d+)/g));
+
+  if (singleLineMatches.length > 0) {
+    return mergeOverlappingRanges(
+      singleLineMatches
+        .map((match) => normalizeLineRange(Number(match[1]), Number(match[1])))
+        .filter((range): range is LineRange => range !== null),
+    );
+  }
+
+  return [];
 }
 
 function normalizeLineRange(start: number, end: number): LineRange | null {
@@ -341,6 +432,28 @@ function normalizeLineRange(start: number, end: number): LineRange | null {
     start: Math.min(start, end),
     end: Math.max(start, end),
   };
+}
+
+function mergeOverlappingRanges(ranges: LineRange[]): LineRange[] {
+  if (ranges.length === 0) {
+    return [];
+  }
+
+  const sortedRanges = [...ranges].sort((left, right) => left.start - right.start);
+  const mergedRanges: LineRange[] = [sortedRanges[0]];
+
+  for (const range of sortedRanges.slice(1)) {
+    const previousRange = mergedRanges[mergedRanges.length - 1];
+
+    if (range.start <= previousRange.end + 1) {
+      previousRange.end = Math.max(previousRange.end, range.end);
+      continue;
+    }
+
+    mergedRanges.push({ ...range });
+  }
+
+  return mergedRanges;
 }
 
 function extractCommentUrl(element: HTMLElement): string | null {

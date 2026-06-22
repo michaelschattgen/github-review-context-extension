@@ -71,6 +71,25 @@ export function showTemporaryButtonFeedback(
   }, FEEDBACK_DURATION_MS);
 }
 
+export function updateCopyReviewContextButtonLabel(selectedCount: number): void {
+  const button = document.getElementById(BUTTON_ID);
+
+  if (!(button instanceof HTMLButtonElement)) {
+    return;
+  }
+
+  const labelElement = getOrCreateButtonLabelElement(button);
+
+  if (!labelElement) {
+    return;
+  }
+
+  labelElement.textContent =
+    selectedCount > 0
+      ? `${DEFAULT_BUTTON_LABEL} (${selectedCount})`
+      : DEFAULT_BUTTON_LABEL;
+}
+
 function createButtonGroup(): HTMLElement {
   const template = findButtonGroupTemplate();
 

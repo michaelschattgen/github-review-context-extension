@@ -6,7 +6,7 @@ export function ensureReviewCommentSelectionControls(): void {
   const commentElements = findReviewCommentElements();
 
   commentElements.forEach((commentElement) => {
-    if (!extractCommentBodyElement(commentElement)) {
+    if (!isSelectableReviewComment(commentElement)) {
       return;
     }
 
@@ -39,6 +39,7 @@ export function ensureReviewCommentSelectionControls(): void {
 
     input.addEventListener("change", () => {
       commentElement.setAttribute(COMMENT_SELECTION_ATTRIBUTE, String(input.checked));
+      window.dispatchEvent(new CustomEvent("pr-review-copier-selection-change"));
     });
 
     const checkbox = document.createElement("span");
@@ -57,6 +58,27 @@ export function ensureReviewCommentSelectionControls(): void {
 
 export function isReviewCommentSelected(element: HTMLElement): boolean {
   return element.getAttribute(COMMENT_SELECTION_ATTRIBUTE) !== "false";
+}
+
+export function countSelectedReviewComments(): number {
+  return findReviewCommentElements().filter(
+    (element) => isSelectableReviewComment(element) && isReviewCommentSelected(element),
+  ).length;
+}
+
+export function isSelectableReviewComment(element: HTMLElement): boolean {
+  if (!extractCommentBodyElement(element)) {
+    return false;
+  }
+
+  if (isPullRequestDescriptionComment(element)) {
+    return false;
+  }
+
+  return Boolean(
+    element.closest(".js-inline-comments-container") ||
+      element.closest("review-thread-collapsible, .js-resolvable-timeline-thread-container"),
+  );
 }
 
 function findReviewCommentElements(): HTMLElement[] {
@@ -108,4 +130,12 @@ function findCommentSelectionAnchor(element: HTMLElement): HTMLElement | null {
     element.querySelector<HTMLElement>('a[data-hovercard-type="user"]');
 
   return authorElement?.parentElement ?? null;
+}
+
+function isPullRequestDescriptionComment(element: HTMLElement): boolean {
+  return Boolean(
+    element.closest(".pull-discussion-timeline") &&
+      !element.closest(".js-inline-comments-container") &&
+      !element.closest("review-thread-collapsible, .js-resolvable-timeline-thread-container"),
+  );
 }

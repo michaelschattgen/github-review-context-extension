@@ -16,6 +16,10 @@ export function formatReviewComments(
   const preText = normalizeOptionalText(settings.preText);
   const postText = normalizeOptionalText(settings.postText);
 
+  if (preText) {
+    lines.push(preText, "");
+  }
+
   lines.push(buildHeading(pullRequest, settings), "");
 
   if (settings.includeRepositoryName) {
@@ -49,9 +53,7 @@ export function formatReviewComments(
   lines.push(
     `Found ${comments.length} visible unresolved review comment${comments.length === 1 ? "" : "s"}.`,
   );
-  if (preText) {
-    lines.push(preText, "");
-  }
+  lines.push("");
 
   comments.forEach((comment, index) => {
     const location = formatLocation(comment, settings);
@@ -104,24 +106,50 @@ function buildHeading(pullRequest: PullRequestDescriptor, settings: ReviewContex
 }
 
 function formatLocation(comment: VisibleReviewComment, settings: ReviewContextSettings): string {
+  const lineReference = formatLineReference(comment);
+
   if (
     settings.includeFilePath &&
     settings.includeLineNumber &&
     comment.filePath &&
-    comment.lineNumber
+    lineReference
   ) {
-    return `${comment.filePath}:${comment.lineNumber}`;
+    return `${comment.filePath}:${lineReference}`;
   }
 
   if (settings.includeFilePath && comment.filePath) {
     return comment.filePath;
   }
 
-  if (settings.includeLineNumber && comment.lineNumber) {
-    return `Line ${comment.lineNumber}`;
+  if (settings.includeLineNumber && lineReference) {
+    return `Line ${lineReference}`;
   }
 
   return "Unknown location";
+}
+
+function formatLineReference(comment: VisibleReviewComment): string | null {
+  const { lineRanges, lineRange, lineNumber } = comment;
+
+  if (lineRanges.length > 0) {
+    return lineRanges
+      .map((range) => (range.start === range.end ? String(range.end) : `${range.start}-${range.end}`))
+      .join(", ");
+  }
+
+  if (lineRange) {
+    if (lineRange.start === lineRange.end) {
+      return String(lineRange.end);
+    }
+
+    return `${lineRange.start}-${lineRange.end}`;
+  }
+
+  if (lineNumber) {
+    return String(lineNumber);
+  }
+
+  return null;
 }
 
 function formatBlockquote(text: string): string {
