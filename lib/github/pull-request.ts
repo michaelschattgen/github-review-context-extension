@@ -1,13 +1,11 @@
-export type GitHubPullRequestInfo = {
+export type PullRequestDescriptor = {
   owner: string;
-  repo: string;
-  pullNumber: number;
+  repository: string;
+  pullRequestNumber: number;
   url: string;
 };
 
-export function getPullRequestInfoFromUrl(
-  url = window.location.href,
-): GitHubPullRequestInfo | null {
+export function parsePullRequestUrl(url = window.location.href): PullRequestDescriptor | null {
   const parsedUrl = new URL(url);
 
   if (parsedUrl.hostname !== "github.com") {
@@ -22,12 +20,12 @@ export function getPullRequestInfoFromUrl(
 
   return {
     owner: match[1],
-    repo: match[2],
-    pullNumber: Number(match[3]),
+    repository: match[2],
+    pullRequestNumber: Number(match[3]),
     url,
   };
 }
 
 export function isPullRequestPage(url = window.location.href): boolean {
-  return getPullRequestInfoFromUrl(url) !== null;
+  return parsePullRequestUrl(url) !== null;
 }

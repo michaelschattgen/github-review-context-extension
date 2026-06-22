@@ -1,16 +1,16 @@
-import type { GitHubPullRequestInfo } from "./github-url";
+import type { PullRequestDescriptor } from "./github/pull-request";
 import type { VisibleReviewComment } from "./extract-visible-review-comments";
 
 export function formatReviewComments(
-  pullRequestInfo: GitHubPullRequestInfo,
+  pullRequest: PullRequestDescriptor,
   comments: VisibleReviewComment[],
 ): string {
   const lines: string[] = [
-    `# ${pullRequestInfo.repo} [#${pullRequestInfo.pullNumber}] - GitHub PR comments`,
+    `# ${pullRequest.repository} [#${pullRequest.pullRequestNumber}] - GitHub PR comments`,
     ``,
-    `Repository: ${pullRequestInfo.owner}/${pullRequestInfo.repo}`,
-    `Pull request: #${pullRequestInfo.pullNumber}`,
-    `URL: ${pullRequestInfo.url}`,
+    `Repository: ${pullRequest.owner}/${pullRequest.repository}`,
+    `Pull request: #${pullRequest.pullRequestNumber}`,
+    `URL: ${pullRequest.url}`,
     "",
   ];
 
