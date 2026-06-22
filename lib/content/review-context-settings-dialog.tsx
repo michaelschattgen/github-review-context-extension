@@ -5,8 +5,8 @@ import { ReviewContextSettingsPanel } from "../settings/ReviewContextSettingsPan
 import { useReviewContextSettings } from "../settings/use-review-context-settings";
 
 const DIALOG_ID = "pr-review-copier-settings-dialog";
+const DIALOG_CONTENT_ID = "pr-review-copier-settings-dialog-content";
 const PANEL_WIDTH = 360;
-const PANEL_ESTIMATED_HEIGHT = 260;
 const VIEWPORT_PADDING = 16;
 const DIALOG_OFFSET = 8;
 
@@ -31,16 +31,27 @@ export function createReviewContextSettingsDialogController() {
     container = document.createElement("div");
     container.id = DIALOG_ID;
     container.className = "review-context-settings-dialog";
-    positionDialog(container, toggleButton);
+    positionDialog(container, toggleButton, 0);
 
     document.body.appendChild(container);
 
     root = createRoot(container);
     root.render(<ReviewContextSettingsDialog onRequestClose={close} />);
 
+    window.requestAnimationFrame(() => {
+      if (!container || !activeToggleButton) {
+        return;
+      }
+
+      const dialogHeight = container.getBoundingClientRect().height;
+      positionDialog(container, activeToggleButton, dialogHeight);
+    });
+
     toggleButton.setAttribute("aria-expanded", "true");
     document.addEventListener("mousedown", handleOutsideClick);
     document.addEventListener("keydown", handleEscapeKey);
+    window.addEventListener("resize", handleViewportChange);
+    window.addEventListener("scroll", handleViewportChange, true);
   }
 
   function close() {
@@ -49,6 +60,8 @@ export function createReviewContextSettingsDialogController() {
 
     document.removeEventListener("mousedown", handleOutsideClick);
     document.removeEventListener("keydown", handleEscapeKey);
+    window.removeEventListener("resize", handleViewportChange);
+    window.removeEventListener("scroll", handleViewportChange, true);
 
     root?.unmount();
     root = null;
@@ -76,24 +89,39 @@ export function createReviewContextSettingsDialogController() {
     }
   }
 
+  function handleViewportChange() {
+    if (!container || !activeToggleButton) {
+      return;
+    }
+
+    positionDialog(container, activeToggleButton, container.getBoundingClientRect().height);
+  }
+
   return {
     toggle,
     close,
   };
 }
 
-function positionDialog(container: HTMLDivElement, toggleButton: HTMLButtonElement) {
+function positionDialog(
+  container: HTMLDivElement,
+  toggleButton: HTMLButtonElement,
+  dialogHeight: number,
+) {
   const rect = toggleButton.getBoundingClientRect();
-  const right = Math.max(VIEWPORT_PADDING, window.innerWidth - rect.right);
-  const canPlaceAbove = rect.top >= PANEL_ESTIMATED_HEIGHT + DIALOG_OFFSET + VIEWPORT_PADDING;
+  const measuredHeight = dialogHeight || 320;
+  const desiredLeft = rect.right - Math.min(PANEL_WIDTH, window.innerWidth - VIEWPORT_PADDING * 2);
+  const left = Math.max(
+    VIEWPORT_PADDING,
+    Math.min(desiredLeft, window.innerWidth - VIEWPORT_PADDING - container.offsetWidth),
+  );
+  const canPlaceAbove = rect.top >= measuredHeight + DIALOG_OFFSET + VIEWPORT_PADDING;
   const top = canPlaceAbove
-    ? rect.top - PANEL_ESTIMATED_HEIGHT - DIALOG_OFFSET
-    : Math.min(
-        window.innerHeight - PANEL_ESTIMATED_HEIGHT - VIEWPORT_PADDING,
-        rect.bottom + DIALOG_OFFSET,
-      );
+    ? rect.top - measuredHeight - DIALOG_OFFSET
+    : Math.min(window.innerHeight - measuredHeight - VIEWPORT_PADDING, rect.bottom + DIALOG_OFFSET);
 
-  container.style.right = `${right}px`;
+  container.dataset.placement = canPlaceAbove ? "top" : "bottom";
+  container.style.left = `${left}px`;
   container.style.top = `${Math.max(VIEWPORT_PADDING, top)}px`;
   container.style.width = `${Math.min(PANEL_WIDTH, window.innerWidth - VIEWPORT_PADDING * 2)}px`;
 }
@@ -103,7 +131,7 @@ type ReviewContextSettingsDialogProps = {
 };
 
 function ReviewContextSettingsDialog({ onRequestClose }: ReviewContextSettingsDialogProps) {
-  const { settings, setSetting } = useReviewContextSettings();
+  const { settings, setSetting, setTextSetting } = useReviewContextSettings();
 
   useEffect(() => {
     const firstInput = document.querySelector<HTMLInputElement>(
@@ -113,7 +141,7 @@ function ReviewContextSettingsDialog({ onRequestClose }: ReviewContextSettingsDi
   }, []);
 
   return (
-    <div role="dialog" aria-modal="false" aria-label="Review context settings">
+    <div id={DIALOG_CONTENT_ID} role="dialog" aria-modal="false" aria-label="Review context settings">
       <div className="review-context-settings-dialog__header">
         <p className="review-context-settings-dialog__eyebrow">Review context</p>
         <button
@@ -126,7 +154,15 @@ function ReviewContextSettingsDialog({ onRequestClose }: ReviewContextSettingsDi
         </button>
       </div>
 
-      <ReviewContextSettingsPanel settings={settings} onSettingChange={setSetting} />
+      <div className="review-context-settings-dialog__body">
+        <ReviewContextSettingsPanel
+          settings={settings}
+          onSettingChange={setSetting}
+          onTextSettingChange={setTextSetting}
+          variant="compact"
+          title="Settings"
+        />
+      </div>
     </div>
   );
 }

@@ -19,6 +19,28 @@ export function useReviewContextSettings() {
   }
 
   async function setSetting(key: keyof ReviewContextSettings, value: boolean) {
+    const optimisticSettings = {
+      ...settings,
+      [key]: value,
+    } as ReviewContextSettings;
+
+    setSettings(optimisticSettings);
+
+    const nextSettings = await updateReviewContextSettings({
+      [key]: value,
+    });
+
+    setSettings(nextSettings);
+  }
+
+  async function setTextSetting(key: keyof ReviewContextSettings, value: string) {
+    const optimisticSettings = {
+      ...settings,
+      [key]: value,
+    } as ReviewContextSettings;
+
+    setSettings(optimisticSettings);
+
     const nextSettings = await updateReviewContextSettings({
       [key]: value,
     });
@@ -29,5 +51,6 @@ export function useReviewContextSettings() {
   return {
     settings,
     setSetting,
+    setTextSetting,
   };
 }

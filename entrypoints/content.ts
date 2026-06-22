@@ -47,9 +47,7 @@ async function copyReviewContextToClipboard(button: HTMLButtonElement) {
     const comments = extractVisibleReviewComments({
       includeResolvedComments: settings.includeResolvedComments,
     });
-    const markdown = formatReviewComments(pullRequest, comments, {
-      includeCommentLinks: settings.includeCommentLinks,
-    });
+    const markdown = formatReviewComments(pullRequest, comments, { settings });
 
     await navigator.clipboard.writeText(markdown);
 

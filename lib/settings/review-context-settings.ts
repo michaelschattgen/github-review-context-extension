@@ -1,8 +1,16 @@
 import { browser } from "wxt/browser";
 
 export type ReviewContextSettings = {
+  includeRepositoryName: boolean;
+  includePullRequestNumber: boolean;
+  includePullRequestUrl: boolean;
   includeResolvedComments: boolean;
+  includeReviewerName: boolean;
+  includeFilePath: boolean;
+  includeLineNumber: boolean;
   includeCommentLinks: boolean;
+  preText: string;
+  postText: string;
 };
 
 type ExtensionStorageArea = {
@@ -13,8 +21,16 @@ type ExtensionStorageArea = {
 const STORAGE_KEY = "reviewContextSettings";
 
 export const defaultReviewContextSettings: ReviewContextSettings = {
+  includeRepositoryName: true,
+  includePullRequestNumber: true,
+  includePullRequestUrl: true,
   includeResolvedComments: false,
+  includeReviewerName: true,
+  includeFilePath: true,
+  includeLineNumber: true,
   includeCommentLinks: true,
+  preText: "",
+  postText: "Please update the pull request to address the unresolved review comments above.",
 };
 
 export async function getReviewContextSettings(): Promise<ReviewContextSettings> {
@@ -59,9 +75,22 @@ function isReviewContextSettings(value: unknown): value is ReviewContextSettings
   const candidate = value as Partial<ReviewContextSettings>;
 
   return (
+    (candidate.includeRepositoryName === undefined ||
+      typeof candidate.includeRepositoryName === "boolean") &&
+    (candidate.includePullRequestNumber === undefined ||
+      typeof candidate.includePullRequestNumber === "boolean") &&
+    (candidate.includePullRequestUrl === undefined ||
+      typeof candidate.includePullRequestUrl === "boolean") &&
     (candidate.includeResolvedComments === undefined ||
       typeof candidate.includeResolvedComments === "boolean") &&
+    (candidate.includeReviewerName === undefined ||
+      typeof candidate.includeReviewerName === "boolean") &&
+    (candidate.includeFilePath === undefined || typeof candidate.includeFilePath === "boolean") &&
+    (candidate.includeLineNumber === undefined ||
+      typeof candidate.includeLineNumber === "boolean") &&
     (candidate.includeCommentLinks === undefined ||
-      typeof candidate.includeCommentLinks === "boolean")
+      typeof candidate.includeCommentLinks === "boolean") &&
+    (candidate.preText === undefined || typeof candidate.preText === "string") &&
+    (candidate.postText === undefined || typeof candidate.postText === "string")
   );
 }

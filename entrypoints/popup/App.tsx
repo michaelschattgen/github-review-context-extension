@@ -4,7 +4,7 @@ import { useReviewContextSettings } from '../../lib/settings/use-review-context-
 import './App.css';
 
 function App() {
-  const { settings, setSetting } = useReviewContextSettings();
+  const { settings, setSetting, setTextSetting } = useReviewContextSettings();
 
   return (
     <main className="popup-shell">
@@ -26,6 +26,7 @@ function App() {
         <ReviewContextSettingsPanel
           settings={settings}
           onSettingChange={setSetting}
+          onTextSettingChange={setTextSetting}
         />
       </section>
     </main>
