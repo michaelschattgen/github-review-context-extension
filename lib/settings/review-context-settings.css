@@ -1,0 +1,50 @@
+.review-context-settings-panel {
+  display: grid;
+  gap: 12px;
+}
+
+.review-context-settings-title {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.review-context-settings-description {
+  margin: 4px 0 0;
+  color: #57606a;
+  font-size: 13px;
+}
+
+.review-context-settings-list {
+  display: grid;
+  gap: 12px;
+}
+
+.review-context-settings-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 12px;
+  align-items: start;
+  padding: 14px 16px;
+  border: 1px solid #d0d7de;
+  border-radius: 12px;
+  background: #ffffff;
+}
+
+.review-context-settings-row strong {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 14px;
+}
+
+.review-context-settings-row small {
+  display: block;
+  color: #57606a;
+  line-height: 1.4;
+}
+
+.review-context-settings-row input {
+  margin-top: 2px;
+  width: 16px;
+  height: 16px;
+}

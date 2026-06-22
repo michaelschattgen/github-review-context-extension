@@ -13,13 +13,20 @@ export type LineRange = {
   end: number;
 };
 
-export function extractVisibleReviewComments(): VisibleReviewComment[] {
+type ExtractVisibleReviewCommentsOptions = {
+  includeResolvedComments?: boolean;
+};
+
+export function extractVisibleReviewComments(
+  options: ExtractVisibleReviewCommentsOptions = {},
+): VisibleReviewComment[] {
+  const { includeResolvedComments = false } = options;
   const commentElements = findCommentElements();
 
   const comments = commentElements
     .map(extractComment)
     .filter((comment): comment is VisibleReviewComment => comment !== null)
-    .filter((comment) => !comment.isResolved);
+    .filter((comment) => includeResolvedComments || !comment.isResolved);
 
   return dedupeComments(comments);
 }

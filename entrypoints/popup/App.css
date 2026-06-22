@@ -43,3 +43,7 @@
 .checklist code {
   font-size: 12px;
 }
+
+.popup-card .review-context-settings-panel {
+  padding-top: 8px;
+}

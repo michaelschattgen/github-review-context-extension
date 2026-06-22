@@ -1,6 +1,11 @@
+import { ReviewContextSettingsPanel } from '../../lib/settings/ReviewContextSettingsPanel';
+import '../../lib/settings/review-context-settings.css';
+import { useReviewContextSettings } from '../../lib/settings/use-review-context-settings';
 import './App.css';
 
 function App() {
+  const { settings, setSetting } = useReviewContextSettings();
+
   return (
     <main className="popup-shell">
       <section className="popup-card">
@@ -17,6 +22,11 @@ function App() {
           <p>2. Expand unresolved review threads</p>
           <p>3. Click <code>Copy AI review context</code></p>
         </div>
+
+        <ReviewContextSettingsPanel
+          settings={settings}
+          onSettingChange={setSetting}
+        />
       </section>
     </main>
   );

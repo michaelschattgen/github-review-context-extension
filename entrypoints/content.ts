@@ -3,10 +3,16 @@ import {
   removeCopyReviewContextButton,
   showTemporaryButtonFeedback,
 } from "../lib/content/copy-review-context-button";
+import "../lib/content/review-context-settings-dialog.css";
 import { watchGitHubNavigation } from "../lib/content/watch-github-navigation";
+import { createReviewContextSettingsDialogController } from "../lib/content/review-context-settings-dialog";
 import { extractVisibleReviewComments } from "../lib/extract-visible-review-comments";
 import { formatReviewComments } from "../lib/format-review-comments";
 import { isPullRequestPage, parsePullRequestUrl } from "../lib/github/pull-request";
+import "../lib/settings/review-context-settings.css";
+import { getReviewContextSettings } from "../lib/settings/review-context-settings";
+
+const reviewContextSettingsDialog = createReviewContextSettingsDialogController();
 
 export default defineContentScript({
   matches: ["https://github.com/*/*/pull/*"],
@@ -18,11 +24,14 @@ export default defineContentScript({
 
 function syncCopyButtonToCurrentPage() {
   if (!isPullRequestPage()) {
+    reviewContextSettingsDialog.close();
     removeCopyReviewContextButton();
     return;
   }
 
-  ensureCopyReviewContextButton(copyReviewContextToClipboard);
+  ensureCopyReviewContextButton(copyReviewContextToClipboard, (toggleButton) => {
+    reviewContextSettingsDialog.toggle(toggleButton);
+  });
 }
 
 async function copyReviewContextToClipboard(button: HTMLButtonElement) {
@@ -34,8 +43,13 @@ async function copyReviewContextToClipboard(button: HTMLButtonElement) {
   }
 
   try {
-    const comments = extractVisibleReviewComments();
-    const markdown = formatReviewComments(pullRequest, comments);
+    const settings = await getReviewContextSettings();
+    const comments = extractVisibleReviewComments({
+      includeResolvedComments: settings.includeResolvedComments,
+    });
+    const markdown = formatReviewComments(pullRequest, comments, {
+      includeCommentLinks: settings.includeCommentLinks,
+    });
 
     await navigator.clipboard.writeText(markdown);
 

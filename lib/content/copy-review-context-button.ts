@@ -15,6 +15,7 @@ const floatingButtonStyles: Partial<CSSStyleDeclaration> = {
 
 export function ensureCopyReviewContextButton(
   onClick: (button: HTMLButtonElement) => void | Promise<void>,
+  onToggleClick?: (button: HTMLButtonElement) => void | Promise<void>,
 ): void {
   if (document.getElementById(BUTTON_GROUP_ID)) {
     return;
@@ -37,9 +38,11 @@ export function ensureCopyReviewContextButton(
   toggleButton.setAttribute("aria-label", "Review context options");
   toggleButton.setAttribute("aria-haspopup", "true");
   toggleButton.setAttribute("aria-expanded", "false");
-  toggleButton.addEventListener("click", (event) => {
+  toggleButton.addEventListener("click", async (event) => {
     event.preventDefault();
     event.stopPropagation();
+
+    await onToggleClick?.(toggleButton);
   });
 
   Object.assign(buttonGroup.style, floatingButtonStyles);

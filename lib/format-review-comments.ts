@@ -1,10 +1,16 @@
 import type { PullRequestDescriptor } from "./github/pull-request";
 import type { VisibleReviewComment } from "./extract-visible-review-comments";
 
+type FormatReviewCommentsOptions = {
+  includeCommentLinks?: boolean;
+};
+
 export function formatReviewComments(
   pullRequest: PullRequestDescriptor,
   comments: VisibleReviewComment[],
+  options: FormatReviewCommentsOptions = {},
 ): string {
+  const { includeCommentLinks = true } = options;
   const lines: string[] = [
     `# ${pullRequest.repository} [#${pullRequest.pullRequestNumber}] - GitHub PR comments`,
     ``,
@@ -35,7 +41,7 @@ export function formatReviewComments(
       lines.push(`by @${comment.author}`);
     }
 
-    if (comment.url) {
+    if (includeCommentLinks && comment.url) {
       lines.push(`Comment URL: ${comment.url}`);
       lines.push("");
     }
