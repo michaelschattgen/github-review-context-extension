@@ -6,8 +6,8 @@ export function formatReviewComments(
   comments: VisibleReviewComment[],
 ): string {
   const lines: string[] = [
-    "# GitHub PR Review Context",
-    "",
+    `# ${pullRequestInfo.repo} [#${pullRequestInfo.pullNumber}] - GitHub PR comments`,
+    ``,
     `Repository: ${pullRequestInfo.owner}/${pullRequestInfo.repo}`,
     `Pull request: #${pullRequestInfo.pullNumber}`,
     `URL: ${pullRequestInfo.url}`,
@@ -30,11 +30,9 @@ export function formatReviewComments(
     const location = formatLocation(comment);
 
     lines.push(`## ${index + 1}. ${location}`);
-    lines.push("");
 
     if (comment.author) {
-      lines.push(`Reviewer: ${comment.author}`);
-      lines.push("");
+      lines.push(`by @${comment.author}`);
     }
 
     if (comment.url) {
@@ -42,7 +40,6 @@ export function formatReviewComments(
       lines.push("");
     }
 
-    lines.push("Comment:");
     lines.push("");
     lines.push(formatBlockquote(comment.body));
     lines.push("");

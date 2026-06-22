@@ -3,8 +3,14 @@ export type VisibleReviewComment = {
   body: string;
   filePath: string | null;
   lineNumber: number | null;
+  lineRange: LineRange | null;
   url: string | null;
   isResolved: boolean;
+};
+
+export type LineRange = {
+  start: number;
+  end: number;
 };
 
 export function extractVisibleReviewComments(): VisibleReviewComment[] {
@@ -35,11 +41,14 @@ function extractComment(element: HTMLElement): VisibleReviewComment | null {
     return null;
   }
 
+  const lineRange = extractLineRange(element);
+
   return {
     author: extractAuthor(element),
     body,
     filePath: extractFilePath(element),
-    lineNumber: extractLineNumber(element),
+    lineNumber: lineRange?.end ?? null,
+    lineRange,
     url: extractCommentUrl(element),
     isResolved: isInsideResolvedThread(element),
   };
@@ -214,62 +223,107 @@ function findFileHeaderLinkInPreviousSiblings(element: HTMLElement): HTMLAnchorE
   return null;
 }
 
-function extractLineNumber(element: HTMLElement): number | null {
-  const dataLineNumber = extractDataLineNumber(element);
+function extractLineRange(element: HTMLElement): LineRange | null {
+  const rangeFromCommentPermalink = extractLineRangeFromCommentPermalink(element);
 
-  if (dataLineNumber !== null) {
-    return dataLineNumber;
+  if (rangeFromCommentPermalink) {
+    return rangeFromCommentPermalink;
   }
 
-  const hrefLineNumber = extractLineNumberFromLinks(element);
+  const rangeFromNearbyDiffRows = extractLineRangeFromNearbyDiffRows(element);
 
-  if (hrefLineNumber !== null) {
-    return hrefLineNumber;
+  if (rangeFromNearbyDiffRows) {
+    return rangeFromNearbyDiffRows;
+  }
+
+  const rangeFromLinks = extractLineRangeFromLinks(element);
+
+  if (rangeFromLinks) {
+    return rangeFromLinks;
   }
 
   return null;
 }
 
-function extractDataLineNumber(element: HTMLElement): number | null {
-  const lineNumberElement =
-    element.closest<HTMLElement>("[data-line-number]") ??
-    element.querySelector<HTMLElement>("[data-line-number]") ??
-    element.closest<HTMLElement>("tr")?.querySelector<HTMLElement>("[data-line-number]") ??
-    element
-      .closest<HTMLElement>(".js-inline-comments-container")
-      ?.previousElementSibling?.querySelector<HTMLElement>("[data-line-number]");
+function extractLineRangeFromCommentPermalink(element: HTMLElement): LineRange | null {
+  const link =
+    element.querySelector<HTMLAnchorElement>('a[href*="#discussion_r"]') ??
+    element.querySelector<HTMLAnchorElement>('a[href*="#pullrequestreview-"]') ??
+    element.querySelector<HTMLAnchorElement>('a[href*="#r"]');
 
-  const rawLineNumber = lineNumberElement?.getAttribute("data-line-number");
-
-  if (!rawLineNumber) {
+  if (!link?.href) {
     return null;
   }
 
-  const lineNumber = Number(rawLineNumber);
-
-  return Number.isFinite(lineNumber) ? lineNumber : null;
+  return extractLineRangeFromText(link.href);
 }
 
-function extractLineNumberFromLinks(element: HTMLElement): number | null {
-  const lineLink = element.querySelector<HTMLAnchorElement>(
-    'a[href*="#diff-"][href*="R"], a[href*="#diff-"][href*="L"]',
-  );
+function extractLineRangeFromNearbyDiffRows(element: HTMLElement): LineRange | null {
+  const inlineCommentsContainer = element.closest<HTMLElement>(".js-inline-comments-container");
 
-  const href = lineLink?.href;
+  const previousRow = inlineCommentsContainer?.previousElementSibling;
 
-  if (!href) {
+  if (!(previousRow instanceof HTMLElement)) {
     return null;
   }
 
-  const match = href.match(/[RL](\d+)$/);
+  const lineNumbers = Array.from(previousRow.querySelectorAll<HTMLElement>("[data-line-number]"))
+    .map((lineNumberElement) => Number(lineNumberElement.getAttribute("data-line-number")))
+    .filter((lineNumber) => Number.isFinite(lineNumber));
 
-  if (!match) {
+  if (lineNumbers.length === 0) {
     return null;
   }
 
-  const lineNumber = Number(match[1]);
+  const end = Math.max(...lineNumbers);
 
-  return Number.isFinite(lineNumber) ? lineNumber : null;
+  return {
+    start: end,
+    end,
+  };
+}
+
+function extractLineRangeFromLinks(element: HTMLElement): LineRange | null {
+  const links = Array.from(element.querySelectorAll<HTMLAnchorElement>('a[href*="#diff-"]'));
+
+  for (const link of links) {
+    const range = extractLineRangeFromText(link.href);
+
+    if (range) {
+      return range;
+    }
+  }
+
+  return null;
+}
+
+function extractLineRangeFromText(text: string): LineRange | null {
+  const rangeMatch = text.match(/[RL](\d+)-[RL](\d+)$/);
+
+  if (rangeMatch) {
+    return normalizeLineRange(Number(rangeMatch[1]), Number(rangeMatch[2]));
+  }
+
+  const singleLineMatch = text.match(/[RL](\d+)$/);
+
+  if (singleLineMatch) {
+    const line = Number(singleLineMatch[1]);
+
+    return normalizeLineRange(line, line);
+  }
+
+  return null;
+}
+
+function normalizeLineRange(start: number, end: number): LineRange | null {
+  if (!Number.isFinite(start) || !Number.isFinite(end)) {
+    return null;
+  }
+
+  return {
+    start: Math.min(start, end),
+    end: Math.max(start, end),
+  };
 }
 
 function extractCommentUrl(element: HTMLElement): string | null {
