@@ -1,0 +1,111 @@
+const COMMENT_SELECTION_ATTRIBUTE = "data-pr-review-copier-selected";
+const COMMENT_SELECTION_CONTROL_ATTRIBUTE = "data-pr-review-copier-selection-control";
+const COMMENT_SELECTION_MOUNT_ATTRIBUTE = "data-pr-review-copier-selection-mount";
+
+export function ensureReviewCommentSelectionControls(): void {
+  const commentElements = findReviewCommentElements();
+
+  commentElements.forEach((commentElement) => {
+    if (!extractCommentBodyElement(commentElement)) {
+      return;
+    }
+
+    if (!commentElement.hasAttribute(COMMENT_SELECTION_ATTRIBUTE)) {
+      commentElement.setAttribute(COMMENT_SELECTION_ATTRIBUTE, "true");
+    }
+
+    if (commentElement.querySelector(`[${COMMENT_SELECTION_MOUNT_ATTRIBUTE}]`)) {
+      return;
+    }
+
+    const headerTarget = findCommentSelectionAnchor(commentElement);
+
+    if (!headerTarget) {
+      return;
+    }
+
+    const mount = document.createElement("span");
+    mount.setAttribute(COMMENT_SELECTION_MOUNT_ATTRIBUTE, "true");
+    mount.className = "pr-review-copier-comment-selection";
+
+    const label = document.createElement("label");
+    label.className = "pr-review-copier-comment-selection__label";
+
+    const input = document.createElement("input");
+    input.type = "checkbox";
+    input.checked = true;
+    input.className = "pr-review-copier-comment-selection__input";
+    input.setAttribute(COMMENT_SELECTION_CONTROL_ATTRIBUTE, "true");
+
+    input.addEventListener("change", () => {
+      commentElement.setAttribute(COMMENT_SELECTION_ATTRIBUTE, String(input.checked));
+    });
+
+    const checkbox = document.createElement("span");
+    checkbox.className = "pr-review-copier-comment-selection__checkbox";
+    checkbox.setAttribute("aria-hidden", "true");
+
+    const text = document.createElement("span");
+    text.className = "pr-review-copier-comment-selection__text";
+    text.textContent = "Include in context";
+
+    label.append(input, checkbox, text);
+    mount.appendChild(label);
+    headerTarget.appendChild(mount);
+  });
+}
+
+export function isReviewCommentSelected(element: HTMLElement): boolean {
+  return element.getAttribute(COMMENT_SELECTION_ATTRIBUTE) !== "false";
+}
+
+function findReviewCommentElements(): HTMLElement[] {
+  const selectors = [".js-comment", ".review-comment", '[data-testid="comment-viewer"]'];
+
+  return selectors.flatMap((selector) => Array.from(document.querySelectorAll<HTMLElement>(selector)));
+}
+
+function extractCommentBodyElement(element: HTMLElement): HTMLElement | null {
+  return (
+    element.querySelector<HTMLElement>(".comment-body") ??
+    element.querySelector<HTMLElement>('[data-testid="comment-body"]') ??
+    element.querySelector<HTMLElement>(".markdown-body")
+  );
+}
+
+function findCommentSelectionAnchor(element: HTMLElement): HTMLElement | null {
+  const timestamp = element.querySelector<HTMLElement>(".js-timestamp");
+
+  if (timestamp?.parentElement) {
+    const timestampRow =
+      timestamp.closest<HTMLElement>(".d-flex.flex-items-center.flex-wrap") ??
+      timestamp.closest<HTMLElement>(".d-flex.flex-items-center") ??
+      timestamp.parentElement;
+
+    if (timestampRow) {
+      return timestampRow;
+    }
+  }
+
+  const directMetaTarget =
+    element.querySelector<HTMLElement>(".timeline-comment-header") ??
+    element.querySelector<HTMLElement>(".comment-header") ??
+    element.querySelector<HTMLElement>('[data-testid="comment-header"]');
+
+  if (directMetaTarget) {
+    const inlineMetaRow =
+      directMetaTarget.querySelector<HTMLElement>(".d-flex.flex-items-center.flex-wrap") ??
+      directMetaTarget.querySelector<HTMLElement>(".timeline-comment-header-text") ??
+      directMetaTarget.querySelector<HTMLElement>(".d-flex.flex-items-center") ??
+      directMetaTarget.querySelector<HTMLElement>(".flex-items-center") ??
+      directMetaTarget;
+
+    return inlineMetaRow;
+  }
+
+  const authorElement =
+    element.querySelector<HTMLElement>(".author") ??
+    element.querySelector<HTMLElement>('a[data-hovercard-type="user"]');
+
+  return authorElement?.parentElement ?? null;
+}

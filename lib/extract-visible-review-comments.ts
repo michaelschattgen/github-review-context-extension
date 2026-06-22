@@ -1,3 +1,5 @@
+import { isReviewCommentSelected } from "./content/review-comment-selection";
+
 export type VisibleReviewComment = {
   author: string | null;
   body: string;
@@ -42,6 +44,10 @@ function findCommentElements(): HTMLElement[] {
 }
 
 function extractComment(element: HTMLElement): VisibleReviewComment | null {
+  if (!isCommentIncludedInContext(element)) {
+    return null;
+  }
+
   const body = extractCommentBody(element);
 
   if (!body) {
@@ -70,6 +76,10 @@ function extractCommentBody(element: HTMLElement): string | null {
   const text = bodyElement?.innerText.trim();
 
   return text || null;
+}
+
+function isCommentIncludedInContext(element: HTMLElement): boolean {
+  return isReviewCommentSelected(element);
 }
 
 function extractAuthor(element: HTMLElement): string | null {

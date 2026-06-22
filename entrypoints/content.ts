@@ -3,6 +3,8 @@ import {
   removeCopyReviewContextButton,
   showTemporaryButtonFeedback,
 } from "../lib/content/copy-review-context-button";
+import "../lib/content/review-comment-selection.css";
+import { ensureReviewCommentSelectionControls } from "../lib/content/review-comment-selection";
 import "../lib/content/review-context-settings-dialog.css";
 import { watchGitHubNavigation } from "../lib/content/watch-github-navigation";
 import { createReviewContextSettingsDialogController } from "../lib/content/review-context-settings-dialog";
@@ -28,6 +30,8 @@ function syncCopyButtonToCurrentPage() {
     removeCopyReviewContextButton();
     return;
   }
+
+  ensureReviewCommentSelectionControls();
 
   ensureCopyReviewContextButton(copyReviewContextToClipboard, (toggleButton) => {
     reviewContextSettingsDialog.toggle(toggleButton);
