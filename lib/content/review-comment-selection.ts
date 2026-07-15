@@ -82,17 +82,43 @@ export function isSelectableReviewComment(element: HTMLElement): boolean {
 }
 
 function findReviewCommentElements(): HTMLElement[] {
-  const selectors = [".js-comment", ".review-comment", '[data-testid="comment-viewer"]'];
+  const selectors = [
+    ".js-comment",
+    ".review-comment",
+    '[data-testid="comment-viewer"]',
+    '[data-testid="automated-review-comment"]',
+  ];
 
   return selectors.flatMap((selector) => Array.from(document.querySelectorAll<HTMLElement>(selector)));
 }
 
 function extractCommentBodyElement(element: HTMLElement): HTMLElement | null {
-  return (
+  const bodyElement =
     element.querySelector<HTMLElement>(".comment-body") ??
     element.querySelector<HTMLElement>('[data-testid="comment-body"]') ??
-    element.querySelector<HTMLElement>(".markdown-body")
+    element.querySelector<HTMLElement>(".markdown-body");
+
+  if (bodyElement) {
+    return bodyElement;
+  }
+
+  const reactPartial = element.closest<HTMLElement>(
+    'react-partial[partial-name="automated-review-comment"]',
   );
+
+  if (!reactPartial) {
+    return null;
+  }
+
+  const script = reactPartial.querySelector<HTMLScriptElement>(
+    'script[type="application/json"]',
+  );
+
+  if (script?.textContent) {
+    return script;
+  }
+
+  return null;
 }
 
 function findCommentSelectionAnchor(element: HTMLElement): HTMLElement | null {
@@ -127,9 +153,20 @@ function findCommentSelectionAnchor(element: HTMLElement): HTMLElement | null {
 
   const authorElement =
     element.querySelector<HTMLElement>(".author") ??
-    element.querySelector<HTMLElement>('a[data-hovercard-type="user"]');
+    element.querySelector<HTMLElement>('a[data-hovercard-type="user"]') ??
+    element.querySelector<HTMLElement>('[data-testid="avatar-name"]');
 
-  return authorElement?.parentElement ?? null;
+  if (authorElement) {
+    return authorElement.parentElement ?? authorElement;
+  }
+
+  const commentHeader = element.querySelector<HTMLElement>('[data-testid="comment-header"]');
+
+  if (commentHeader) {
+    return commentHeader;
+  }
+
+  return null;
 }
 
 function isPullRequestDescriptionComment(element: HTMLElement): boolean {

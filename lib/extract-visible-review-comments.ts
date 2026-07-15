@@ -38,7 +38,12 @@ export function extractVisibleReviewComments(
 }
 
 function findCommentElements(): HTMLElement[] {
-  const selectors = [".js-comment", ".review-comment", '[data-testid="comment-viewer"]'];
+  const selectors = [
+    ".js-comment",
+    ".review-comment",
+    '[data-testid="comment-viewer"]',
+    '[data-testid="automated-review-comment"]',
+  ];
 
   const elements = selectors.flatMap((selector) =>
     Array.from(document.querySelectorAll<HTMLElement>(selector)),
@@ -85,7 +90,40 @@ function extractCommentBody(element: HTMLElement): string | null {
 
   const text = bodyElement?.innerText.trim();
 
-  return text || null;
+  if (text) {
+    return text;
+  }
+
+  const message = extractCommentBodyFromReactPartial(element);
+
+  return message || null;
+}
+
+function extractCommentBodyFromReactPartial(element: HTMLElement): string | null {
+  const reactPartial = element.closest<HTMLElement>(
+    'react-partial[partial-name="automated-review-comment"]',
+  );
+
+  if (!reactPartial) {
+    return null;
+  }
+
+  const script = reactPartial.querySelector<HTMLScriptElement>(
+    'script[type="application/json"]',
+  );
+
+  if (!script?.textContent) {
+    return null;
+  }
+
+  try {
+    const data = JSON.parse(script.textContent);
+    const message = data?.props?.comment?.automatedComment?.message;
+
+    return typeof message === "string" ? message : null;
+  } catch {
+    return null;
+  }
 }
 
 function isCommentIncludedInContext(element: HTMLElement): boolean {
@@ -96,7 +134,8 @@ function extractAuthor(element: HTMLElement): string | null {
   const authorElement =
     element.querySelector<HTMLAnchorElement>(".author") ??
     element.querySelector<HTMLAnchorElement>('a.Link--primary[data-hovercard-type="user"]') ??
-    element.querySelector<HTMLAnchorElement>('a[data-hovercard-type="user"]');
+    element.querySelector<HTMLAnchorElement>('a[data-hovercard-type="user"]') ??
+    element.querySelector<HTMLElement>('[data-testid="avatar-name"]');
 
   const text = authorElement?.innerText.trim();
 
@@ -281,7 +320,9 @@ function extractLineRanges(element: HTMLElement): LineRange[] {
 }
 
 function extractLineRangesFromThreadPreview(element: HTMLElement): LineRange[] {
-  const thread = element.closest<HTMLElement>("review-thread-collapsible, .js-resolvable-timeline-thread-container");
+  const thread = element.closest<HTMLElement>(
+    "review-thread-collapsible, .js-resolvable-timeline-thread-container",
+  );
 
   if (!thread) {
     return [];
@@ -303,11 +344,15 @@ function extractLineRangesFromThreadPreview(element: HTMLElement): LineRange[] {
     return [];
   }
 
-  return mergeOverlappingRanges(diffRows.map((lineNumber) => ({ start: lineNumber, end: lineNumber })));
+  return mergeOverlappingRanges(
+    diffRows.map((lineNumber) => ({ start: lineNumber, end: lineNumber })),
+  );
 }
 
 function extractExplicitPreviewRange(thread: HTMLElement): LineRange | null {
-  const startText = thread.querySelector<HTMLElement>(".js-multi-line-preview-start")?.innerText.trim();
+  const startText = thread
+    .querySelector<HTMLElement>(".js-multi-line-preview-start")
+    ?.innerText.trim();
   const endText = thread.querySelector<HTMLElement>(".js-multi-line-preview-end")?.innerText.trim();
   const start = Number(startText);
   const end = Number(endText);
@@ -389,7 +434,9 @@ function extractLineRangeFromDataset(element: HTMLElement): LineRange | null {
   const inlineCommentsContainer = element.closest<HTMLElement>(".js-inline-comments-container");
   const lineNumberSource =
     discussionNode?.querySelector<HTMLElement>("[data-line-number]") ??
-    inlineCommentsContainer?.previousElementSibling?.querySelector<HTMLElement>("[data-line-number]");
+    inlineCommentsContainer?.previousElementSibling?.querySelector<HTMLElement>(
+      "[data-line-number]",
+    );
   const lineNumber = Number(lineNumberSource?.getAttribute("data-line-number"));
 
   if (!Number.isFinite(lineNumber)) {
