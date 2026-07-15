@@ -137,6 +137,7 @@ function ReviewContextPreviewDialog({ onRequestClose }: ReviewContextSettingsDia
   const [previewText, setPreviewText] = useState("Loading preview...");
   const [commentCount, setCommentCount] = useState(0);
   const [copyFeedback, setCopyFeedback] = useState<string | null>(null);
+  const estimatedTokenCount = estimateTokenCount(previewText);
 
   useEffect(() => {
     let cancelled = false;
@@ -190,11 +191,16 @@ function ReviewContextPreviewDialog({ onRequestClose }: ReviewContextSettingsDia
   }
 
   return (
-    <div id={DIALOG_CONTENT_ID} role="dialog" aria-modal="false" aria-label="Review context preview">
+    <div
+      id={DIALOG_CONTENT_ID}
+      role="dialog"
+      aria-modal="false"
+      aria-label="Review context preview"
+    >
       <div className="review-context-settings-dialog__header">
         <div>
           <p className="review-context-settings-dialog__eyebrow">Review context preview</p>
-          <p className="review-context-settings-dialog__meta">{commentCount} selected</p>
+          <p className="review-context-settings-dialog__meta">{commentCount} comments selected</p>
         </div>
         <button
           className="review-context-settings-dialog__close"
@@ -216,7 +222,14 @@ function ReviewContextPreviewDialog({ onRequestClose }: ReviewContextSettingsDia
         />
 
         <div className="review-context-settings-dialog__footer">
-          <span className="review-context-settings-dialog__meta">{previewText.length} characters</span>
+          <div className="review-context-settings-dialog__stats">
+            <span className="review-context-settings-dialog__meta">
+              {previewText.length} characters
+            </span>
+            <span className="review-context-settings-dialog__meta">
+              ~{estimatedTokenCount} tokens
+            </span>
+          </div>
           <button
             className="review-context-settings-dialog__copy"
             type="button"
@@ -230,4 +243,8 @@ function ReviewContextPreviewDialog({ onRequestClose }: ReviewContextSettingsDia
       </div>
     </div>
   );
+}
+
+function estimateTokenCount(text: string): number {
+  return Math.max(0, Math.ceil(text.length / 4));
 }

@@ -101,6 +101,12 @@
   margin-top: 12px;
 }
 
+.review-context-settings-dialog__stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+}
+
 .review-context-settings-dialog__copy {
   border: 1px solid var(--borderColor-default, #d0d7de);
   border-radius: 8px;

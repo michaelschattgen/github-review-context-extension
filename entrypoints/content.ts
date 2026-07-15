@@ -64,7 +64,7 @@ async function copyReviewContextToClipboard(button: HTMLButtonElement) {
 
     showTemporaryButtonFeedback(
       button,
-      comments.length === 0 ? "No comments found" : `Copied ${comments.length}!`,
+      comments.length === 0 ? "No comments found" : `Copied ${comments.length} comments`,
     );
   } catch (error) {
     console.error("[PR Review Copier] Failed to copy review context:", error);
