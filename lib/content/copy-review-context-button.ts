@@ -84,10 +84,7 @@ export function updateCopyReviewContextButtonLabel(selectedCount: number): void 
     return;
   }
 
-  labelElement.textContent =
-    selectedCount > 0
-      ? `${DEFAULT_BUTTON_LABEL} (${selectedCount})`
-      : DEFAULT_BUTTON_LABEL;
+  labelElement.textContent = `${DEFAULT_BUTTON_LABEL} (${selectedCount})`;
 }
 
 function createButtonGroup(): HTMLElement {

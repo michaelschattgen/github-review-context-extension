@@ -37,11 +37,12 @@ function syncCopyButtonToCurrentPage() {
   }
 
   ensureReviewCommentSelectionControls();
-  updateCopyReviewContextButtonLabel(countSelectedReviewComments());
 
   ensureCopyReviewContextButton(copyReviewContextToClipboard, (toggleButton) => {
     reviewContextSettingsDialog.toggle(toggleButton);
   });
+
+  updateCopyReviewContextButtonLabel(countSelectedReviewComments());
 }
 
 async function copyReviewContextToClipboard(button: HTMLButtonElement) {

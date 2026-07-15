@@ -61,7 +61,7 @@ export function isReviewCommentSelected(element: HTMLElement): boolean {
 }
 
 export function countSelectedReviewComments(): number {
-  return findReviewCommentElements().filter(
+  return uniqueElements(findReviewCommentElements()).filter(
     (element) => isSelectableReviewComment(element) && isReviewCommentSelected(element),
   ).length;
 }
@@ -89,7 +89,13 @@ function findReviewCommentElements(): HTMLElement[] {
     '[data-testid="automated-review-comment"]',
   ];
 
-  return selectors.flatMap((selector) => Array.from(document.querySelectorAll<HTMLElement>(selector)));
+  return uniqueElements(
+    selectors.flatMap((selector) => Array.from(document.querySelectorAll<HTMLElement>(selector))),
+  );
+}
+
+function uniqueElements(elements: HTMLElement[]): HTMLElement[] {
+  return Array.from(new Set(elements));
 }
 
 function extractCommentBodyElement(element: HTMLElement): HTMLElement | null {
