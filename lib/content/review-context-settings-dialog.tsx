@@ -1,12 +1,14 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { createRoot, type Root } from "react-dom/client";
 
-import { ReviewContextSettingsPanel } from "../settings/ReviewContextSettingsPanel";
-import { useReviewContextSettings } from "../settings/use-review-context-settings";
+import { extractVisibleReviewComments } from "../extract-visible-review-comments";
+import { formatReviewComments } from "../format-review-comments";
+import { parsePullRequestUrl } from "../github/pull-request";
+import { getReviewContextSettings } from "../settings/review-context-settings";
 
 const DIALOG_ID = "pr-review-copier-settings-dialog";
 const DIALOG_CONTENT_ID = "pr-review-copier-settings-dialog-content";
-const PANEL_WIDTH = 360;
+const PANEL_WIDTH = 560;
 const VIEWPORT_PADDING = 16;
 const DIALOG_OFFSET = 8;
 
@@ -36,7 +38,7 @@ export function createReviewContextSettingsDialogController() {
     document.body.appendChild(container);
 
     root = createRoot(container);
-    root.render(<ReviewContextSettingsDialog onRequestClose={close} />);
+    root.render(<ReviewContextPreviewDialog onRequestClose={close} />);
 
     window.requestAnimationFrame(() => {
       if (!container || !activeToggleButton) {
@@ -109,11 +111,12 @@ function positionDialog(
   dialogHeight: number,
 ) {
   const rect = toggleButton.getBoundingClientRect();
-  const measuredHeight = dialogHeight || 320;
-  const desiredLeft = rect.right - Math.min(PANEL_WIDTH, window.innerWidth - VIEWPORT_PADDING * 2);
+  const measuredHeight = dialogHeight || 420;
+  const maxWidth = Math.min(PANEL_WIDTH, window.innerWidth - VIEWPORT_PADDING * 2);
+  const desiredLeft = rect.right - maxWidth;
   const left = Math.max(
     VIEWPORT_PADDING,
-    Math.min(desiredLeft, window.innerWidth - VIEWPORT_PADDING - container.offsetWidth),
+    Math.min(desiredLeft, window.innerWidth - VIEWPORT_PADDING - maxWidth),
   );
   const canPlaceAbove = rect.top >= measuredHeight + DIALOG_OFFSET + VIEWPORT_PADDING;
   const top = canPlaceAbove
@@ -123,31 +126,80 @@ function positionDialog(
   container.dataset.placement = canPlaceAbove ? "top" : "bottom";
   container.style.left = `${left}px`;
   container.style.top = `${Math.max(VIEWPORT_PADDING, top)}px`;
-  container.style.width = `${Math.min(PANEL_WIDTH, window.innerWidth - VIEWPORT_PADDING * 2)}px`;
+  container.style.width = `${maxWidth}px`;
 }
 
 type ReviewContextSettingsDialogProps = {
   onRequestClose: () => void;
 };
 
-function ReviewContextSettingsDialog({ onRequestClose }: ReviewContextSettingsDialogProps) {
-  const { settings, setSetting, setTextSetting } = useReviewContextSettings();
+function ReviewContextPreviewDialog({ onRequestClose }: ReviewContextSettingsDialogProps) {
+  const [previewText, setPreviewText] = useState("Loading preview...");
+  const [commentCount, setCommentCount] = useState(0);
+  const [copyFeedback, setCopyFeedback] = useState<string | null>(null);
 
   useEffect(() => {
-    const firstInput = document.querySelector<HTMLInputElement>(
-      `#${DIALOG_ID} input[type="checkbox"]`,
-    );
-    firstInput?.focus();
+    let cancelled = false;
+
+    async function loadPreview() {
+      const pullRequest = parsePullRequestUrl();
+
+      if (!pullRequest) {
+        if (!cancelled) {
+          setPreviewText("Not on a pull request page.");
+          setCommentCount(0);
+        }
+        return;
+      }
+
+      const settings = await getReviewContextSettings();
+      const comments = extractVisibleReviewComments({
+        includeResolvedComments: settings.includeResolvedComments,
+      });
+      const markdown = formatReviewComments(pullRequest, comments, { settings });
+
+      if (cancelled) {
+        return;
+      }
+
+      setCommentCount(comments.length);
+      setPreviewText(markdown || "No comments found.");
+    }
+
+    void loadPreview();
+
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
+  useEffect(() => {
+    const textarea = document.querySelector<HTMLTextAreaElement>(
+      `#${DIALOG_ID} .review-context-settings-dialog__textarea`,
+    );
+    textarea?.focus();
+  }, []);
+
+  async function handleCopyClick() {
+    await navigator.clipboard.writeText(previewText);
+    setCopyFeedback("Copied");
+
+    window.setTimeout(() => {
+      setCopyFeedback((current) => (current === "Copied" ? null : current));
+    }, 1500);
+  }
+
   return (
-    <div id={DIALOG_CONTENT_ID} role="dialog" aria-modal="false" aria-label="Review context settings">
+    <div id={DIALOG_CONTENT_ID} role="dialog" aria-modal="false" aria-label="Review context preview">
       <div className="review-context-settings-dialog__header">
-        <p className="review-context-settings-dialog__eyebrow">Review context</p>
+        <div>
+          <p className="review-context-settings-dialog__eyebrow">Review context preview</p>
+          <p className="review-context-settings-dialog__meta">{commentCount} selected</p>
+        </div>
         <button
           className="review-context-settings-dialog__close"
           type="button"
-          aria-label="Close settings"
+          aria-label="Close preview"
           onClick={onRequestClose}
         >
           Close
@@ -155,13 +207,26 @@ function ReviewContextSettingsDialog({ onRequestClose }: ReviewContextSettingsDi
       </div>
 
       <div className="review-context-settings-dialog__body">
-        <ReviewContextSettingsPanel
-          settings={settings}
-          onSettingChange={setSetting}
-          onTextSettingChange={setTextSetting}
-          variant="compact"
-          title="Settings"
+        <textarea
+          className="review-context-settings-dialog__textarea"
+          readOnly
+          value={previewText}
+          rows={16}
+          aria-label="Preview text"
         />
+
+        <div className="review-context-settings-dialog__footer">
+          <span className="review-context-settings-dialog__meta">{previewText.length} characters</span>
+          <button
+            className="review-context-settings-dialog__copy"
+            type="button"
+            onClick={() => {
+              void handleCopyClick();
+            }}
+          >
+            {copyFeedback ?? "Copy"}
+          </button>
+        </div>
       </div>
     </div>
   );
