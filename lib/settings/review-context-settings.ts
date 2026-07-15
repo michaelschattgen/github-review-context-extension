@@ -4,6 +4,7 @@ export type ReviewContextSettings = {
   includeRepositoryName: boolean;
   includePullRequestNumber: boolean;
   includePullRequestUrl: boolean;
+  disablePullRequestUrlForPrivateRepositories: boolean;
   includeResolvedComments: boolean;
   includeReviewerName: boolean;
   includeFilePath: boolean;
@@ -24,6 +25,7 @@ export const defaultReviewContextSettings: ReviewContextSettings = {
   includeRepositoryName: true,
   includePullRequestNumber: true,
   includePullRequestUrl: true,
+  disablePullRequestUrlForPrivateRepositories: true,
   includeResolvedComments: false,
   includeReviewerName: true,
   includeFilePath: true,
@@ -81,6 +83,8 @@ function isReviewContextSettings(value: unknown): value is ReviewContextSettings
       typeof candidate.includePullRequestNumber === "boolean") &&
     (candidate.includePullRequestUrl === undefined ||
       typeof candidate.includePullRequestUrl === "boolean") &&
+    (candidate.disablePullRequestUrlForPrivateRepositories === undefined ||
+      typeof candidate.disablePullRequestUrlForPrivateRepositories === "boolean") &&
     (candidate.includeResolvedComments === undefined ||
       typeof candidate.includeResolvedComments === "boolean") &&
     (candidate.includeReviewerName === undefined ||

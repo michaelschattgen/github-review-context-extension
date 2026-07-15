@@ -3,6 +3,7 @@ export type PullRequestDescriptor = {
   repository: string;
   pullRequestNumber: number;
   url: string;
+  visibility: "public" | "private" | "unknown";
 };
 
 export function parsePullRequestUrl(url = window.location.href): PullRequestDescriptor | null {
@@ -23,9 +24,26 @@ export function parsePullRequestUrl(url = window.location.href): PullRequestDesc
     repository: match[2],
     pullRequestNumber: Number(match[3]),
     url,
+    visibility: detectRepositoryVisibility(),
   };
 }
 
 export function isPullRequestPage(url = window.location.href): boolean {
   return parsePullRequestUrl(url) !== null;
+}
+
+function detectRepositoryVisibility(): "public" | "private" | "unknown" {
+  const visibilityLabel = Array.from(document.querySelectorAll<HTMLElement>(".Label"))
+    .find((element) => {
+      const text = element.innerText.trim().toLowerCase();
+      return text === "public" || text === "private";
+    })
+    ?.innerText.trim()
+    .toLowerCase();
+
+  if (visibilityLabel === "public" || visibilityLabel === "private") {
+    return visibilityLabel;
+  }
+
+  return "unknown";
 }

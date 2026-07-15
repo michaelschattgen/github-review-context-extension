@@ -25,6 +25,11 @@
   gap: 12px;
 }
 
+.review-context-settings-item {
+  display: grid;
+  gap: 8px;
+}
+
 .review-context-settings-panel--compact .review-context-settings-list {
   gap: 8px;
 }
@@ -76,6 +81,21 @@
   border: 1px solid var(--borderColor-default, #d0d7de);
   border-radius: 12px;
   background: var(--bgColor-default, #ffffff);
+}
+
+.review-context-settings-row--nested {
+  margin-left: 20px;
+  padding: 12px 14px;
+  border-style: dashed;
+  background: var(--bgColor-muted, #f6f8fa);
+}
+
+.review-context-settings-panel--compact .review-context-settings-row--nested {
+  margin-left: 16px;
+}
+
+.review-context-settings-row--disabled {
+  opacity: 0.55;
 }
 
 .review-context-settings-row-copy {
@@ -164,6 +184,15 @@
 .review-context-settings-toggle-input:focus-visible + .review-context-settings-toggle-control {
   outline: 2px solid var(--fgColor-accent, #0969da);
   outline-offset: 2px;
+}
+
+.review-context-settings-toggle-input:disabled {
+  cursor: not-allowed;
+}
+
+.review-context-settings-toggle-input:disabled + .review-context-settings-toggle-control {
+  cursor: not-allowed;
+  opacity: 0.65;
 }
 
 .review-context-settings-row--stacked {

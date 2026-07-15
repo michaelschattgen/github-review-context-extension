@@ -31,7 +31,12 @@ export function formatReviewComments(
   }
 
   if (settings.includePullRequestUrl) {
-    lines.push(`URL: ${pullRequest.url}`);
+    const shouldIncludePullRequestUrl =
+      !settings.disablePullRequestUrlForPrivateRepositories || pullRequest.visibility !== "private";
+
+    if (shouldIncludePullRequestUrl) {
+      lines.push(`URL: ${pullRequest.url}`);
+    }
   }
 
   if (lines[lines.length - 1] !== "") {

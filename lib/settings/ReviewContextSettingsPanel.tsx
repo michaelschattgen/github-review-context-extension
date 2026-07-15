@@ -47,23 +47,55 @@ export function ReviewContextSettingsPanel({
 
         <div className="review-context-settings-list">
           {generalSettingFields.map((field) => (
-            <label className="review-context-settings-row" key={field.key}>
-              <span className="review-context-settings-row-copy">
-                <strong>{field.label}</strong>
-                {!isCompact && <small>{field.description}</small>}
-              </span>
-              <span className="review-context-settings-toggle">
-                <input
-                  className="review-context-settings-toggle-input"
-                  type="checkbox"
-                  checked={settings[field.key]}
-                  onChange={(event) => {
-                    void onSettingChange(field.key, event.target.checked);
-                  }}
-                />
-                <span className="review-context-settings-toggle-control" aria-hidden="true" />
-              </span>
-            </label>
+            <div key={field.key} className="review-context-settings-item">
+              <label className="review-context-settings-row">
+                <span className="review-context-settings-row-copy">
+                  <strong>{field.label}</strong>
+                  {!isCompact && <small>{field.description}</small>}
+                </span>
+                <span className="review-context-settings-toggle">
+                  <input
+                    className="review-context-settings-toggle-input"
+                    type="checkbox"
+                    checked={settings[field.key]}
+                    onChange={(event) => {
+                      void onSettingChange(field.key, event.target.checked);
+                    }}
+                  />
+                  <span className="review-context-settings-toggle-control" aria-hidden="true" />
+                </span>
+              </label>
+
+              {field.key === "includePullRequestUrl" && (
+                <label
+                  className={`review-context-settings-row review-context-settings-row--nested${
+                    !settings.includePullRequestUrl ? " review-context-settings-row--disabled" : ""
+                  }`}
+                >
+                  <span className="review-context-settings-row-copy">
+                    <strong>Disable for private repositories</strong>
+                    {!isCompact && (
+                      <small>Only include the pull request URL when the repository is public.</small>
+                    )}
+                  </span>
+                  <span className="review-context-settings-toggle">
+                    <input
+                      className="review-context-settings-toggle-input"
+                      type="checkbox"
+                      checked={settings.disablePullRequestUrlForPrivateRepositories}
+                      disabled={!settings.includePullRequestUrl}
+                      onChange={(event) => {
+                        void onSettingChange(
+                          "disablePullRequestUrlForPrivateRepositories",
+                          event.target.checked,
+                        );
+                      }}
+                    />
+                    <span className="review-context-settings-toggle-control" aria-hidden="true" />
+                  </span>
+                </label>
+              )}
+            </div>
           ))}
 
           <label className="review-context-settings-row review-context-settings-row--stacked">
