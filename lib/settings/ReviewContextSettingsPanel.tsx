@@ -142,23 +142,55 @@ export function ReviewContextSettingsPanel({
 
         <div className="review-context-settings-list">
           {perCommentSettingFields.map((field) => (
-            <label className="review-context-settings-row" key={field.key}>
-              <span className="review-context-settings-row-copy">
-                <strong>{field.label}</strong>
-                {!isCompact && <small>{field.description}</small>}
-              </span>
-              <span className="review-context-settings-toggle">
-                <input
-                  className="review-context-settings-toggle-input"
-                  type="checkbox"
-                  checked={settings[field.key]}
-                  onChange={(event) => {
-                    void onSettingChange(field.key, event.target.checked);
-                  }}
-                />
-                <span className="review-context-settings-toggle-control" aria-hidden="true" />
-              </span>
-            </label>
+            <div key={field.key} className="review-context-settings-item">
+              <label className="review-context-settings-row">
+                <span className="review-context-settings-row-copy">
+                  <strong>{field.label}</strong>
+                  {!isCompact && <small>{field.description}</small>}
+                </span>
+                <span className="review-context-settings-toggle">
+                  <input
+                    className="review-context-settings-toggle-input"
+                    type="checkbox"
+                    checked={settings[field.key]}
+                    onChange={(event) => {
+                      void onSettingChange(field.key, event.target.checked);
+                    }}
+                  />
+                  <span className="review-context-settings-toggle-control" aria-hidden="true" />
+                </span>
+              </label>
+
+              {field.key === "includeCommentLinks" && (
+                <label
+                  className={`review-context-settings-row review-context-settings-row--nested${
+                    !settings.includeCommentLinks ? " review-context-settings-row--disabled" : ""
+                  }`}
+                >
+                  <span className="review-context-settings-row-copy">
+                    <strong>Disable for private repositories</strong>
+                    {!isCompact && (
+                      <small>Only include per-comment URLs when the repository is public.</small>
+                    )}
+                  </span>
+                  <span className="review-context-settings-toggle">
+                    <input
+                      className="review-context-settings-toggle-input"
+                      type="checkbox"
+                      checked={settings.disableCommentLinksForPrivateRepositories}
+                      disabled={!settings.includeCommentLinks}
+                      onChange={(event) => {
+                        void onSettingChange(
+                          "disableCommentLinksForPrivateRepositories",
+                          event.target.checked,
+                        );
+                      }}
+                    />
+                    <span className="review-context-settings-toggle-control" aria-hidden="true" />
+                  </span>
+                </label>
+              )}
+            </div>
           ))}
         </div>
       </div>

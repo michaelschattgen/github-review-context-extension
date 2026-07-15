@@ -62,6 +62,10 @@ export function formatReviewComments(
 
   comments.forEach((comment, index) => {
     const location = formatLocation(comment, settings);
+    const shouldIncludeCommentUrl =
+      settings.includeCommentLinks &&
+      comment.url &&
+      (!settings.disableCommentLinksForPrivateRepositories || pullRequest.visibility !== "private");
 
     lines.push(`## ${index + 1}. ${location}`);
 
@@ -69,7 +73,7 @@ export function formatReviewComments(
       lines.push(`by @${comment.author}`);
     }
 
-    if (settings.includeCommentLinks && comment.url) {
+    if (shouldIncludeCommentUrl) {
       lines.push(`Comment URL: ${comment.url}`);
       lines.push("");
     }

@@ -80,14 +80,14 @@
   padding: 14px 16px;
   border: 1px solid var(--borderColor-default, #d0d7de);
   border-radius: 12px;
-  background: var(--bgColor-default, #ffffff);
+  background: linear-gradient(180deg, var(--bgColor-default, #ffffff) 0%, var(--bgColor-muted, #f6f8fa) 140%);
 }
 
 .review-context-settings-row--nested {
   margin-left: 20px;
   padding: 12px 14px;
   border-style: dashed;
-  background: var(--bgColor-muted, #f6f8fa);
+  background: color-mix(in srgb, var(--bgColor-muted, #f6f8fa) 82%, var(--bgColor-default, #ffffff));
 }
 
 .review-context-settings-panel--compact .review-context-settings-row--nested {
@@ -213,6 +213,11 @@
   background: var(--bgColor-default, #ffffff);
   resize: vertical;
   box-sizing: border-box;
+}
+
+.review-context-settings-textarea:focus-visible {
+  outline: 2px solid var(--fgColor-accent, #0969da);
+  outline-offset: 1px;
 }
 
 .review-context-settings-panel--compact .review-context-settings-textarea {

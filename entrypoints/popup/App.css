@@ -1,11 +1,35 @@
 .popup-shell {
-  width: 360px;
+  width: 388px;
 }
 
 .popup-card {
   display: grid;
-  gap: 18px;
-  padding: 4px 0;
+  gap: 16px;
+}
+
+.hero {
+  display: grid;
+  gap: 10px;
+}
+
+.hero__badge-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.hero__badge {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  padding: 0 10px;
+  border: 1px solid color-mix(in srgb, var(--fgColor-accent, #0969da) 18%, var(--borderColor-default, #d0d7de));
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--fgColor-accent, #0969da) 8%, var(--bgColor-default, #ffffff));
+  color: var(--fgColor-accent, #0969da);
+  font-size: 12px;
+  font-weight: 600;
 }
 
 .eyebrow {
@@ -19,8 +43,9 @@
 
 .popup-card h1 {
   margin: 0;
-  font-size: 26px;
-  line-height: 1.15;
+  font-size: 28px;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
   color: var(--fgColor-default, #1f2328);
 }
 
@@ -28,36 +53,102 @@
   margin: 0;
   color: var(--fgColor-muted, #57606a);
   font-size: 14px;
+  line-height: 1.6;
+}
+
+.popup-panel {
+  display: grid;
+  padding: 16px;
+  border: 1px solid var(--borderColor-default, #d0d7de);
+  border-radius: 16px;
+  background: var(--bgColor-default, #ffffff);
+  box-shadow:
+    0 1px 1px rgba(31, 35, 40, 0.04),
+    0 8px 24px rgba(140, 149, 159, 0.12);
+}
+
+.popup-panel--accent {
+  background:
+    radial-gradient(circle at top right, color-mix(in srgb, var(--fgColor-accent, #0969da) 10%, transparent) 0%, transparent 38%),
+    linear-gradient(180deg, var(--bgColor-muted, #f6f8fa) 0%, var(--bgColor-default, #ffffff) 100%);
+}
+
+.panel-header {
+  display: grid;
+  gap: 4px;
+  margin-bottom: 14px;
+}
+
+.panel-title {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--fgColor-default, #1f2328);
+}
+
+.panel-description {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--fgColor-muted, #57606a);
 }
 
 .checklist {
   display: grid;
   gap: 10px;
-  padding: 16px;
-  border: 1px solid var(--borderColor-default, #d0d7de);
-  border-radius: 12px;
-  background: linear-gradient(180deg, var(--bgColor-muted, #f6f8fa) 0%, var(--bgColor-default, #ffffff) 100%);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8);
-}
-
-@media (prefers-color-scheme: dark) {
-  .checklist {
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
-  }
-}
-
-.checklist p {
   margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.checklist li {
+  position: relative;
+  margin: 0;
+  padding-left: 34px;
+  color: var(--fgColor-default, #1f2328);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.checklist li::before {
+  content: counter(step);
+  counter-increment: step;
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border: 1px solid var(--borderColor-default, #d0d7de);
+  border-radius: 999px;
+  background: var(--bgColor-default, #ffffff);
+  color: var(--fgColor-accent, #0969da);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.checklist {
+  counter-reset: step;
 }
 
 .checklist code {
   font-size: 12px;
+  padding: 2px 6px;
+  border: 1px solid var(--borderColor-muted, #d8dee4);
+  border-radius: 6px;
+  background: var(--bgColor-default, #ffffff);
 }
 
 .popup-card .review-context-settings-panel {
-  padding-top: 8px;
+  gap: 14px;
 }
 
 .popup-card .review-context-settings-title {
   font-size: 14px;
+}
+
+.popup-card .review-context-settings-description {
+  font-size: 13px;
 }

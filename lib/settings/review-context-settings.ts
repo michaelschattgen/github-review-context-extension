@@ -10,6 +10,7 @@ export type ReviewContextSettings = {
   includeFilePath: boolean;
   includeLineNumber: boolean;
   includeCommentLinks: boolean;
+  disableCommentLinksForPrivateRepositories: boolean;
   preText: string;
   postText: string;
 };
@@ -31,6 +32,7 @@ export const defaultReviewContextSettings: ReviewContextSettings = {
   includeFilePath: true,
   includeLineNumber: true,
   includeCommentLinks: true,
+  disableCommentLinksForPrivateRepositories: true,
   preText: "",
   postText: "Please update the pull request to address the unresolved review comments above.",
 };
@@ -94,6 +96,8 @@ function isReviewContextSettings(value: unknown): value is ReviewContextSettings
       typeof candidate.includeLineNumber === "boolean") &&
     (candidate.includeCommentLinks === undefined ||
       typeof candidate.includeCommentLinks === "boolean") &&
+    (candidate.disableCommentLinksForPrivateRepositories === undefined ||
+      typeof candidate.disableCommentLinksForPrivateRepositories === "boolean") &&
     (candidate.preText === undefined || typeof candidate.preText === "string") &&
     (candidate.postText === undefined || typeof candidate.postText === "string")
   );
