@@ -39,6 +39,8 @@
 body {
   margin: 0;
   min-width: 320px;
+  border-radius: 20px;
+  overflow: hidden;
   background:
     radial-gradient(circle at top, rgba(9, 105, 218, 0.08), transparent 38%),
     linear-gradient(180deg, var(--bgColor-default) 0%, var(--bgColor-muted) 100%);

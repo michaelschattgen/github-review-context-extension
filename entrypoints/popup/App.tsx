@@ -11,7 +11,7 @@ function App() {
       <section className="popup-card">
         <div className="hero">
           <div className="hero__badge-row">
-            <p className="eyebrow">GitHub PR Comments</p>
+            <p className="eyebrow">GitHub Review Context</p>
             <span className="hero__badge">AI review workflow</span>
           </div>
 
@@ -33,7 +33,7 @@ function App() {
             <li>Open a GitHub pull request</li>
             <li>Expand the review threads you want</li>
             <li>Use the checkboxes to refine context</li>
-            <li>Copy instantly or preview from the chevron</li>
+            <li>Copy instantly or preview first</li>
           </ol>
         </section>
 

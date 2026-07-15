@@ -1,4 +1,4 @@
-# GitHub PR Comments
+# GitHub Review Context
 
 Browser extension for turning messy GitHub PR threads into clean, curated AI-ready review context.
 

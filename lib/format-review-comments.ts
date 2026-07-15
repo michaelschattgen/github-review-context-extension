@@ -108,21 +108,16 @@ function buildHeading(pullRequest: PullRequestDescriptor, settings: ReviewContex
   }
 
   if (headingParts.length === 0) {
-    return "# GitHub PR comments";
+    return "# GitHub Review Context";
   }
 
-  return `# ${headingParts.join(" ")} - GitHub PR comments`;
+  return `# ${headingParts.join(" ")} - GitHub Review Context`;
 }
 
 function formatLocation(comment: VisibleReviewComment, settings: ReviewContextSettings): string {
   const lineReference = formatLineReference(comment);
 
-  if (
-    settings.includeFilePath &&
-    settings.includeLineNumber &&
-    comment.filePath &&
-    lineReference
-  ) {
+  if (settings.includeFilePath && settings.includeLineNumber && comment.filePath && lineReference) {
     return `${comment.filePath}:${lineReference}`;
   }
 
@@ -142,7 +137,9 @@ function formatLineReference(comment: VisibleReviewComment): string | null {
 
   if (lineRanges.length > 0) {
     return lineRanges
-      .map((range) => (range.start === range.end ? String(range.end) : `${range.start}-${range.end}`))
+      .map((range) =>
+        range.start === range.end ? String(range.end) : `${range.start}-${range.end}`,
+      )
       .join(", ");
   }
 

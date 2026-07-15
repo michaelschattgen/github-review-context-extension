@@ -21,6 +21,7 @@
   height: 12px;
   background: var(--bgColor-default, #ffffff);
   transform: rotate(45deg);
+  border-radius: 3px;
 }
 
 .review-context-settings-dialog[data-placement="top"]::after {
