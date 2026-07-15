@@ -3,8 +3,16 @@
   line-height: 1.5;
   font-weight: 400;
 
-  color: #1f2328;
-  background: #ffffff;
+  --fgColor-default: #1f2328;
+  --fgColor-muted: #57606a;
+  --fgColor-accent: #0969da;
+  --bgColor-default: #ffffff;
+  --bgColor-muted: #f6f8fa;
+  --borderColor-default: #d0d7de;
+  --borderColor-muted: #d8dee4;
+
+  color: var(--fgColor-default);
+  background: var(--bgColor-default);
 
   font-synthesis: none;
   text-rendering: optimizeLegibility;
@@ -13,10 +21,25 @@
   -webkit-text-size-adjust: 100%;
 }
 
+@media (prefers-color-scheme: dark) {
+  :root {
+    --fgColor-default: #e6edf3;
+    --fgColor-muted: #8b949e;
+    --fgColor-accent: #58a6ff;
+    --bgColor-default: #0d1117;
+    --bgColor-muted: #161b22;
+    --borderColor-default: #30363d;
+    --borderColor-muted: #21262d;
+
+    color: var(--fgColor-default);
+    background: var(--bgColor-default);
+  }
+}
+
 body {
   margin: 0;
   min-width: 320px;
-  background: linear-gradient(180deg, #ffffff 0%, #f6f8fa 100%);
+  background: linear-gradient(180deg, var(--bgColor-default) 0%, var(--bgColor-muted) 100%);
 }
 
 #root {

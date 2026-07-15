@@ -4,7 +4,7 @@
   gap: 6px;
   margin-left: auto;
   padding-left: 12px;
-  color: #57606a;
+  color: var(--fgColor-muted, #57606a);
   white-space: nowrap;
   vertical-align: middle;
 }
@@ -28,9 +28,9 @@
   position: relative;
   width: 16px;
   height: 16px;
-  border: 1px solid #d0d7de;
+  border: 1px solid var(--borderColor-default, #d0d7de);
   border-radius: 4px;
-  background: #ffffff;
+  background: var(--bgColor-default, #ffffff);
   box-sizing: border-box;
   transition:
     background-color 150ms ease,
@@ -56,11 +56,11 @@
 }
 
 .pr-review-copier-comment-selection__input:checked + .pr-review-copier-comment-selection__checkbox::after {
-  border-color: #ffffff;
+  border-color: var(--bgColor-default, #ffffff);
 }
 
 .pr-review-copier-comment-selection__input:focus-visible + .pr-review-copier-comment-selection__checkbox {
-  outline: 2px solid #0969da;
+  outline: 2px solid var(--fgColor-accent, #0969da);
   outline-offset: 2px;
 }
 
