@@ -236,7 +236,10 @@ function ReviewContextPreviewDialog({ onRequestClose }: ReviewContextSettingsDia
               ~{estimatedTokenCount} tokens
             </span>
           </div>
-          <GitHubButton label={copyFeedback ?? "Copy"} onClick={handleCopyClick} />
+          <GitHubButton
+            label={copyFeedback ?? "Copy AI review context"}
+            onClick={handleCopyClick}
+          />
         </div>
       </div>
     </div>

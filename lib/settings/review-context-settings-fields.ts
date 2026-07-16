@@ -29,7 +29,7 @@ export const generalSettingFields: ReviewContextBooleanSettingField[] = [
   {
     key: "includeResolvedComments",
     label: "Include resolved comments",
-    description: "Useful when you want full PR review history, not just open threads.",
+    description: "Include resolved threads instead of only open review feedback.",
   },
 ];
 
@@ -37,21 +37,21 @@ export const perCommentSettingFields: ReviewContextBooleanSettingField[] = [
   {
     key: "includeReviewerName",
     label: "Include reviewer name",
-    description: "Shows who left each review comment.",
+    description: "Show who left each review comment.",
   },
   {
     key: "includeFilePath",
     label: "Include file path",
-    description: "Shows the file for each review comment when it is available.",
+    description: "Show the file for each review comment when available.",
   },
   {
     key: "includeLineNumber",
     label: "Include line number",
-    description: "Shows the line number for each review comment when it is available.",
+    description: "Show the line number for each review comment when available.",
   },
   {
     key: "includeCommentLinks",
     label: "Include comment URL",
-    description: "Keeps direct GitHub links next to each copied review comment.",
+    description: "Add direct GitHub links next to copied review comments.",
   },
 ];

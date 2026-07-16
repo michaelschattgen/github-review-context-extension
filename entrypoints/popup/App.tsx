@@ -20,16 +20,19 @@ function App() {
             </div>
           </div>
 
-          <h1>Copy cleaner review context from GitHub pull requests</h1>
+          <h1>Copy GitHub PR review context</h1>
 
           <p className="description">
-            Curate review threads directly in your browser, preview the exact output and copy a
-            GitHub-shaped summary for AI or handoff workflows.
+            Select the review comments that matter, preview the final markdown, and copy a clean
+            summary for AI tools or handoff notes.
           </p>
         </div>
 
         {!preferences.hideQuickStart && (
-          <section className="popup-panel popup-panel--accent" aria-label="How to use the extension">
+          <section
+            className="popup-panel popup-panel--accent"
+            aria-label="How to use the extension"
+          >
             <div className="panel-header panel-header--split">
               <div>
                 <p className="panel-title">Quick start</p>
@@ -50,8 +53,8 @@ function App() {
             <ol className="checklist">
               <li>Open a GitHub pull request</li>
               <li>Expand the review threads you want</li>
-              <li>Use the checkboxes to refine context</li>
-              <li>Copy instantly or preview first</li>
+              <li>Select the comments you want to keep</li>
+              <li>Copy instantly or review the preview first</li>
             </ol>
           </section>
         )}
@@ -61,7 +64,8 @@ function App() {
             settings={settings}
             onSettingChange={setSetting}
             onTextSettingChange={setTextSetting}
-            title="Formatting"
+            title="Copied output"
+            description="Choose what gets included when the extension builds your copied review context."
           />
         </section>
       </section>

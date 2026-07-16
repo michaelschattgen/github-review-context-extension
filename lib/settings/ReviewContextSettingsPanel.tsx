@@ -40,7 +40,7 @@ export function ReviewContextSettingsPanel({
           <p className="review-context-settings-group-title">General</p>
           {!isCompact && (
             <p className="review-context-settings-group-description">
-              Controls document-level information and framing text.
+              Pull request details and summary text.
             </p>
           )}
         </div>
@@ -135,7 +135,7 @@ export function ReviewContextSettingsPanel({
           <p className="review-context-settings-group-title">Per comment</p>
           {!isCompact && (
             <p className="review-context-settings-group-description">
-              Controls which fields are included for each copied review comment.
+              Details shown for each copied review comment.
             </p>
           )}
         </div>
