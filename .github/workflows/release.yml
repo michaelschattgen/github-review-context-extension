@@ -28,17 +28,22 @@ jobs:
       - name: Type-check
         run: pnpm compile
 
+      - name: Read package version
+        run: echo "PACKAGE_VERSION=$(node -p \"require('./package.json').version\")" >> "$GITHUB_ENV"
+
       - name: Build release ZIPs
         run: |
           pnpm zip
           pnpm zip:firefox
 
+      - name: Show built artifacts
+        run: ls -la .output
+
       - name: Upload Chrome ZIP
         uses: actions/upload-artifact@v4
         with:
           name: chrome-extension
-          path: |
-            .output/*chrome*.zip
+          path: .output/github-review-context-${{ env.PACKAGE_VERSION }}-chrome.zip
           if-no-files-found: error
 
       - name: Upload Firefox ZIPs
@@ -46,6 +51,6 @@ jobs:
         with:
           name: firefox-extension
           path: |
-            .output/*firefox*.zip
-            .output/*sources*.zip
+            .output/github-review-context-${{ env.PACKAGE_VERSION }}-firefox.zip
+            .output/github-review-context-${{ env.PACKAGE_VERSION }}-sources.zip
           if-no-files-found: error
