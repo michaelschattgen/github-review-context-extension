@@ -10,7 +10,7 @@ Clean up GitHub pull request review threads into concise, copy-ready markdown.
 
 `GitHub Review Context` is a lightweight browser extension that adds a `Copy AI review context` button to GitHub pull request pages, so you can turn scattered review comments into structured context for AI tools, handoff notes, or follow-up review work.
 
-## Preview
+## Example output
 
 ```md
 # aspire #18317 - GitHub Review Context
@@ -19,7 +19,7 @@ Repository: microsoft/aspire
 Pull request: #18317
 URL: https://github.com/microsoft/aspire/pull/18317
 
-Found 7 visible unresolved review comments.
+Found 2 visible unresolved review comments.
 
 ## 1. src/Aspire.Cli/Utils/SdkInstallHelper.cs:26-34
 
@@ -52,21 +52,6 @@ Comment URL: https://github.com/microsoft/aspire/pull/18317#discussion_r34357284
 4. Click `Copy AI review context`.
 5. Paste the generated markdown into your AI tool, issue, or notes.
 
-## What Gets Copied
-
-The extension builds a compact markdown summary from the comments currently visible on the page.
-
-It can include:
-
-- repository name
-- pull request number
-- pull request URL
-- reviewer name
-- file path
-- line number or line range
-- direct comment links
-- optional custom intro and outro text
-
 ## Settings
 
 You can configure output from the extension popup or from the inline settings menu on the pull request page.
@@ -78,6 +63,10 @@ Available options include:
 - include or omit reviewer names and locations
 - include or suppress links for private repositories
 - add custom pre-text or post-text
+
+<p align="center">
+  <img src="./.github/screenshot-settings.png" alt="GitHub Review Context Settings screenshot" width="900" />
+</p>
 
 ## Privacy
 
