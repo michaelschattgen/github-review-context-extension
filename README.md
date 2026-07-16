@@ -6,8 +6,6 @@
   <img src="./.github/screenshot.png" alt="GitHub Review Context screenshot" width="900" />
 </p>
 
-> Screenshot placeholder: replace `./.github/screenshot.png` with your final image path.
-
 Clean up GitHub pull request review threads into concise, copy-ready markdown.
 
 `GitHub Review Context` is a lightweight browser extension that adds a `Copy AI review context` button to GitHub pull request pages, so you can turn scattered review comments into structured context for AI tools, handoff notes, or follow-up review work.
@@ -15,34 +13,28 @@ Clean up GitHub pull request review threads into concise, copy-ready markdown.
 ## Preview
 
 ```md
-# GitHub Review Context
+# aspire #18317 - GitHub Review Context
 
-Repository: owner/repo
-Pull request: #123
-URL: https://github.com/owner/repo/pull/123
+Repository: microsoft/aspire
+Pull request: #18317
+URL: https://github.com/microsoft/aspire/pull/18317
 
-Found 2 visible unresolved review comments.
+Found 7 visible unresolved review comments.
 
-## 1. src/example.ts:42
+## 1. src/Aspire.Cli/Utils/SdkInstallHelper.cs:26-34
 
-by @reviewer
-Comment URL: https://github.com/owner/repo/pull/123#discussion_r000000000
+by @Copilot
+Comment URL: https://github.com/microsoft/aspire/pull/18317#discussion_r3435728371
 
-> This helper still mixes formatting and parsing.
-> Please split the logic so the output step is easier to test.
+> The sdkInstaller parameter is accepted and null-checked but never used in the method body. Only runtimeSelector and interactionService are actually used. This dead parameter adds confusion about the method's responsibilities and forces all callers to pass a value that serves no purpose.
 
-## 2. src/components/button.tsx:18-24
+## 2. src/Aspire.Cli/Program.cs:216-218
 
-by @another-reviewer
+by @Copilot
+Comment URL: https://github.com/microsoft/aspire/pull/18317#discussion_r3435728423
 
-> The disabled state is missing an accessible label.
-
----
-
-Please update the pull request to address the unresolved review comments above.
+> InitializeAsync is called here unconditionally at startup, and then called again inside each command's ExecuteAsync (via SdkInstallHelper.EnsureSdkInstalledAsync). Since DotNetRuntimeSelector is a singleton and InitializeAsync has no idempotency guard, this causes redundant work on each command invocation: loading settings from disk, spawning dotnet --list-sdks, and potentially re-prompting the user for private SDK installation.
 ```
-
-> Preview placeholder: replace the example above with your preferred output sample.
 
 ## Highlights
 
