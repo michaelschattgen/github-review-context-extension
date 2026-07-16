@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
 import { createRoot, type Root } from "react-dom/client";
+import iconUrl from "../../assets/icon.png";
+import { GitHubButton } from "../components/GitHubButton";
 
 import { extractVisibleReviewComments } from "../extract-visible-review-comments";
 import { formatReviewComments } from "../format-review-comments";
@@ -198,9 +200,13 @@ function ReviewContextPreviewDialog({ onRequestClose }: ReviewContextSettingsDia
       aria-label="Review context preview"
     >
       <div className="review-context-settings-dialog__header">
-        <div>
-          <p className="review-context-settings-dialog__eyebrow">Review context preview</p>
-          <p className="review-context-settings-dialog__meta">{commentCount} comments selected</p>
+        <div className="review-context-settings-dialog__title-group">
+          <img className="review-context-settings-dialog__icon" src={iconUrl} alt="" />
+
+          <div>
+            <p className="review-context-settings-dialog__eyebrow">Review context preview</p>
+            <p className="review-context-settings-dialog__meta">{commentCount} comments selected</p>
+          </div>
         </div>
         <button
           className="review-context-settings-dialog__close"
@@ -230,15 +236,7 @@ function ReviewContextPreviewDialog({ onRequestClose }: ReviewContextSettingsDia
               ~{estimatedTokenCount} tokens
             </span>
           </div>
-          <button
-            className="review-context-settings-dialog__copy"
-            type="button"
-            onClick={() => {
-              void handleCopyClick();
-            }}
-          >
-            {copyFeedback ?? "Copy"}
-          </button>
+          <GitHubButton label={copyFeedback ?? "Copy"} onClick={handleCopyClick} />
         </div>
       </div>
     </div>
