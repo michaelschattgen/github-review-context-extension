@@ -83,6 +83,8 @@ Available options include:
 
 - The extension works on GitHub pull request pages in your browser.
 - Settings are stored locally in browser extension storage.
+- The extension does not transmit copied review content to external servers.
+- Privacy policy: [`PRIVACY.md`](./PRIVACY.md)
 
 ## Development
 

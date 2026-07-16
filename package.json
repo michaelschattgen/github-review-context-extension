@@ -1,5 +1,5 @@
 {
-  "name": "github-review-context",
+  "name": "GitHub Review Context",
   "description": "Browser extension for copying GitHub pull request review context",
   "private": true,
   "version": "1.0.0",
