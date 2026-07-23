@@ -1,7 +1,7 @@
 {
   "name": "github-review-context",
   "description": "Browser extension for copying GitHub pull request review context",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "type": "module",
   "scripts": {
     "dev": "wxt",
