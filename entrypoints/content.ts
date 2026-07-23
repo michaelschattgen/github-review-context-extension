@@ -21,7 +21,7 @@ import { getReviewContextSettings } from "../lib/settings/review-context-setting
 const reviewContextSettingsDialog = createReviewContextSettingsDialogController();
 
 export default defineContentScript({
-  matches: ["https://github.com/*/*/pull/*"],
+  matches: ["https://github.com/*"],
   main() {
     syncCopyButtonToCurrentPage();
     watchGitHubNavigation(syncCopyButtonToCurrentPage);
