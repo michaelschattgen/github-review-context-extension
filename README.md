@@ -19,7 +19,7 @@ Repository: microsoft/aspire
 Pull request: #18317
 URL: https://github.com/microsoft/aspire/pull/18317
 
-Found 2 visible unresolved review comments.
+Found 2 selected review comments.
 
 ## 1. src/Aspire.Cli/Utils/SdkInstallHelper.cs:26-34
 
@@ -41,7 +41,7 @@ Comment URL: https://github.com/microsoft/aspire/pull/18317#discussion_r34357284
 - Adds a floating copy button directly on GitHub pull request pages
 - Lets you choose which visible review comments to include
 - Copies clean markdown with file paths, line numbers, reviewers, and links when available
-- Defaults to unresolved comments only, with an option to include resolved threads
+- Defaults resolved comments to unchecked while allowing them to be selected explicitly
 - Includes privacy-aware options for private repositories
 
 ## How It Works
@@ -59,7 +59,6 @@ You can configure output from the extension popup or from the inline settings me
 Available options include:
 
 - include or omit PR metadata
-- include resolved comments
 - include or omit reviewer names and locations
 - include or suppress links for private repositories
 - add custom pre-text or post-text

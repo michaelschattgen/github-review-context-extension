@@ -26,11 +26,6 @@ export const generalSettingFields: ReviewContextBooleanSettingField[] = [
     label: "Include pull request URL",
     description: "Adds a direct link back to the GitHub pull request.",
   },
-  {
-    key: "includeResolvedComments",
-    label: "Include resolved comments",
-    description: "Include resolved threads instead of only open review feedback.",
-  },
 ];
 
 export const perCommentSettingFields: ReviewContextBooleanSettingField[] = [

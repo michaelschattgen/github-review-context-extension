@@ -11,7 +11,6 @@ export type VisibleReviewComment = {
   lineRange: LineRange | null;
   lineRanges: LineRange[];
   url: string | null;
-  isResolved: boolean;
 };
 
 export type LineRange = {
@@ -19,20 +18,12 @@ export type LineRange = {
   end: number;
 };
 
-type ExtractVisibleReviewCommentsOptions = {
-  includeResolvedComments?: boolean;
-};
-
-export function extractVisibleReviewComments(
-  options: ExtractVisibleReviewCommentsOptions = {},
-): VisibleReviewComment[] {
-  const { includeResolvedComments = false } = options;
+export function extractVisibleReviewComments(): VisibleReviewComment[] {
   const commentElements = findCommentElements();
 
   const comments = commentElements
     .map(extractComment)
-    .filter((comment): comment is VisibleReviewComment => comment !== null)
-    .filter((comment) => includeResolvedComments || !comment.isResolved);
+    .filter((comment): comment is VisibleReviewComment => comment !== null);
 
   return dedupeComments(comments);
 }
@@ -78,7 +69,6 @@ function extractComment(element: HTMLElement): VisibleReviewComment | null {
     lineRange,
     lineRanges,
     url: extractCommentUrl(element),
-    isResolved: isInsideResolvedThread(element),
   };
 }
 
@@ -514,43 +504,6 @@ function extractCommentUrl(element: HTMLElement): string | null {
   }
 
   return link.href;
-}
-
-function isInsideResolvedThread(element: HTMLElement): boolean {
-  const thread = element.closest<HTMLElement>(
-    [
-      ".js-resolvable-timeline-thread-container",
-      ".js-line-comments",
-      ".review-thread",
-      "[data-resolved]",
-    ].join(", "),
-  );
-
-  if (!thread) {
-    return false;
-  }
-
-  const dataResolved = thread.getAttribute("data-resolved");
-
-  if (dataResolved === "true") {
-    return true;
-  }
-
-  if (thread.querySelector('[aria-label*="Resolve conversation"]')) {
-    return false;
-  }
-
-  if (thread.querySelector('[aria-label*="Unresolve conversation"]')) {
-    return true;
-  }
-
-  const text = thread.innerText.toLowerCase();
-
-  if (text.includes("unresolve conversation")) {
-    return true;
-  }
-
-  return false;
 }
 
 function uniqueElements(elements: HTMLElement[]): HTMLElement[] {

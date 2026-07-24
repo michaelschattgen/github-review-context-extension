@@ -1,17 +1,20 @@
 const COMMENT_SELECTION_ATTRIBUTE = "data-pr-review-copier-selected";
 const COMMENT_SELECTION_CONTROL_ATTRIBUTE = "data-pr-review-copier-selection-control";
 const COMMENT_SELECTION_MOUNT_ATTRIBUTE = "data-pr-review-copier-selection-mount";
+const COMMENT_SELECTOR = [
+  ".js-comment",
+  ".review-comment",
+  '[data-testid="comment-viewer"]',
+  '[data-testid="automated-review-comment"]',
+].join(", ");
+const COMMENT_CHANGE_DEBOUNCE_MS = 50;
 
 export function ensureReviewCommentSelectionControls(): void {
   const commentElements = findReviewCommentElements();
 
   commentElements.forEach((commentElement) => {
-    if (!isSelectableReviewComment(commentElement)) {
+    if (!isSelectableReviewComment(commentElement) || !isReviewCommentVisible(commentElement)) {
       return;
-    }
-
-    if (!commentElement.hasAttribute(COMMENT_SELECTION_ATTRIBUTE)) {
-      commentElement.setAttribute(COMMENT_SELECTION_ATTRIBUTE, "true");
     }
 
     if (commentElement.querySelector(`[${COMMENT_SELECTION_MOUNT_ATTRIBUTE}]`)) {
@@ -24,6 +27,13 @@ export function ensureReviewCommentSelectionControls(): void {
       return;
     }
 
+    if (!commentElement.hasAttribute(COMMENT_SELECTION_ATTRIBUTE)) {
+      commentElement.setAttribute(
+        COMMENT_SELECTION_ATTRIBUTE,
+        String(!isReviewCommentResolved(commentElement)),
+      );
+    }
+
     const mount = document.createElement("span");
     mount.setAttribute(COMMENT_SELECTION_MOUNT_ATTRIBUTE, "true");
     mount.className = "pr-review-copier-comment-selection";
@@ -33,7 +43,7 @@ export function ensureReviewCommentSelectionControls(): void {
 
     const input = document.createElement("input");
     input.type = "checkbox";
-    input.checked = true;
+    input.checked = commentElement.getAttribute(COMMENT_SELECTION_ATTRIBUTE) === "true";
     input.className = "pr-review-copier-comment-selection__input";
     input.setAttribute(COMMENT_SELECTION_CONTROL_ATTRIBUTE, "true");
 
@@ -57,13 +67,47 @@ export function ensureReviewCommentSelectionControls(): void {
 }
 
 export function isReviewCommentSelected(element: HTMLElement): boolean {
-  return element.getAttribute(COMMENT_SELECTION_ATTRIBUTE) !== "false";
+  const control = element.querySelector<HTMLInputElement>(
+    `input[${COMMENT_SELECTION_CONTROL_ATTRIBUTE}]`,
+  );
+
+  return (
+    isReviewCommentVisible(element) &&
+    element.getAttribute(COMMENT_SELECTION_ATTRIBUTE) === "true" &&
+    control?.checked === true
+  );
 }
 
-export function countSelectedReviewComments(): number {
-  return uniqueElements(findReviewCommentElements()).filter(
-    (element) => isSelectableReviewComment(element) && isReviewCommentSelected(element),
-  ).length;
+export function watchReviewCommentChanges(onChange: () => void): () => void {
+  let timeoutId: number | undefined;
+
+  const observer = new MutationObserver((mutations) => {
+    const commentsChanged = mutations.some(
+      (mutation) =>
+        isCommentElementOrDescendant(mutation.target) ||
+        Array.from(mutation.addedNodes).some(isCommentElementOrDescendant) ||
+        Array.from(mutation.removedNodes).some(isCommentElementOrDescendant),
+    );
+
+    if (!commentsChanged) {
+      return;
+    }
+
+    window.clearTimeout(timeoutId);
+    timeoutId = window.setTimeout(onChange, COMMENT_CHANGE_DEBOUNCE_MS);
+  });
+
+  observer.observe(document.body, {
+    attributeFilter: ["aria-expanded", "data-resolved", "hidden"],
+    attributes: true,
+    childList: true,
+    subtree: true,
+  });
+
+  return () => {
+    window.clearTimeout(timeoutId);
+    observer.disconnect();
+  };
 }
 
 export function isSelectableReviewComment(element: HTMLElement): boolean {
@@ -81,21 +125,71 @@ export function isSelectableReviewComment(element: HTMLElement): boolean {
   );
 }
 
-function findReviewCommentElements(): HTMLElement[] {
-  const selectors = [
-    ".js-comment",
-    ".review-comment",
-    '[data-testid="comment-viewer"]',
-    '[data-testid="automated-review-comment"]',
-  ];
+export function isReviewCommentResolved(element: HTMLElement): boolean {
+  const thread =
+    element.closest<HTMLElement>(
+      [
+        "review-thread-collapsible",
+        ".js-resolvable-timeline-thread-container",
+        ".review-thread",
+        "[data-resolved]",
+      ].join(", "),
+    ) ?? element.closest<HTMLElement>(".js-line-comments");
 
-  return uniqueElements(
-    selectors.flatMap((selector) => Array.from(document.querySelectorAll<HTMLElement>(selector))),
+  if (!thread) {
+    return false;
+  }
+
+  const dataResolved = thread.getAttribute("data-resolved");
+
+  if (dataResolved === "true") {
+    return true;
+  }
+
+  if (dataResolved === "false" || thread.querySelector('[aria-label*="Resolve conversation"]')) {
+    return false;
+  }
+
+  return Boolean(
+    thread.querySelector('[aria-label*="Unresolve conversation"]') ||
+      thread.innerText.toLowerCase().includes("unresolve conversation"),
   );
 }
 
-function uniqueElements(elements: HTMLElement[]): HTMLElement[] {
-  return Array.from(new Set(elements));
+export function isReviewCommentVisible(element: HTMLElement): boolean {
+  if (element.closest("[hidden]")) {
+    return false;
+  }
+
+  let current: HTMLElement | null = element;
+
+  while (current) {
+    const style = window.getComputedStyle(current);
+
+    if (style.display === "none" || style.visibility === "hidden") {
+      return false;
+    }
+
+    current = current.parentElement;
+  }
+
+  return true;
+}
+
+function findReviewCommentElements(): HTMLElement[] {
+  return Array.from(document.querySelectorAll<HTMLElement>(COMMENT_SELECTOR));
+}
+
+function isCommentElementOrDescendant(node: Node): boolean {
+  if (!(node instanceof Element)) {
+    return false;
+  }
+
+  return Boolean(
+    node.matches(COMMENT_SELECTOR) ||
+      node.closest(COMMENT_SELECTOR) ||
+      node.querySelector(COMMENT_SELECTOR),
+  );
 }
 
 function extractCommentBodyElement(element: HTMLElement): HTMLElement | null {

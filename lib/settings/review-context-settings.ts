@@ -5,7 +5,6 @@ export type ReviewContextSettings = {
   includePullRequestNumber: boolean;
   includePullRequestUrl: boolean;
   disablePullRequestUrlForPrivateRepositories: boolean;
-  includeResolvedComments: boolean;
   includeReviewerName: boolean;
   includeFilePath: boolean;
   includeLineNumber: boolean;
@@ -27,14 +26,13 @@ export const defaultReviewContextSettings: ReviewContextSettings = {
   includePullRequestNumber: true,
   includePullRequestUrl: true,
   disablePullRequestUrlForPrivateRepositories: true,
-  includeResolvedComments: false,
   includeReviewerName: true,
   includeFilePath: true,
   includeLineNumber: true,
   includeCommentLinks: true,
   disableCommentLinksForPrivateRepositories: true,
   preText: "",
-  postText: "Please update the pull request to address the unresolved review comments above.",
+  postText: "Please update the pull request to address the selected review comments above.",
 };
 
 export async function getReviewContextSettings(): Promise<ReviewContextSettings> {
@@ -87,8 +85,6 @@ function isReviewContextSettings(value: unknown): value is ReviewContextSettings
       typeof candidate.includePullRequestUrl === "boolean") &&
     (candidate.disablePullRequestUrlForPrivateRepositories === undefined ||
       typeof candidate.disablePullRequestUrlForPrivateRepositories === "boolean") &&
-    (candidate.includeResolvedComments === undefined ||
-      typeof candidate.includeResolvedComments === "boolean") &&
     (candidate.includeReviewerName === undefined ||
       typeof candidate.includeReviewerName === "boolean") &&
     (candidate.includeFilePath === undefined || typeof candidate.includeFilePath === "boolean") &&

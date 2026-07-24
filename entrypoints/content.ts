@@ -6,8 +6,8 @@ import {
 } from "../lib/content/copy-review-context-button";
 import "../lib/content/review-comment-selection.css";
 import {
-  countSelectedReviewComments,
   ensureReviewCommentSelectionControls,
+  watchReviewCommentChanges,
 } from "../lib/content/review-comment-selection";
 import "../lib/content/review-context-settings-dialog.css";
 import { watchGitHubNavigation } from "../lib/content/watch-github-navigation";
@@ -25,6 +25,7 @@ export default defineContentScript({
   main() {
     syncCopyButtonToCurrentPage();
     watchGitHubNavigation(syncCopyButtonToCurrentPage);
+    watchReviewCommentChanges(syncCopyButtonToCurrentPage);
     window.addEventListener("pr-review-copier-selection-change", syncCopyButtonToCurrentPage);
   },
 });
@@ -42,7 +43,8 @@ function syncCopyButtonToCurrentPage() {
     reviewContextSettingsDialog.toggle(toggleButton);
   });
 
-  updateCopyReviewContextButtonLabel(countSelectedReviewComments());
+  const comments = extractVisibleReviewComments();
+  updateCopyReviewContextButtonLabel(comments.length);
 }
 
 async function copyReviewContextToClipboard(button: HTMLButtonElement) {
@@ -54,10 +56,9 @@ async function copyReviewContextToClipboard(button: HTMLButtonElement) {
   }
 
   try {
+    ensureReviewCommentSelectionControls();
     const settings = await getReviewContextSettings();
-    const comments = extractVisibleReviewComments({
-      includeResolvedComments: settings.includeResolvedComments,
-    });
+    const comments = extractVisibleReviewComments();
     const markdown = formatReviewComments(pullRequest, comments, { settings });
 
     await navigator.clipboard.writeText(markdown);

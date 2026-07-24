@@ -44,7 +44,7 @@ export function formatReviewComments(
   }
 
   if (comments.length === 0) {
-    lines.push("No visible unresolved review comments were found.");
+    lines.push("No review comments are selected.");
     lines.push("");
     lines.push('Tip: open the "Files changed" tab and expand review threads before copying.');
 
@@ -56,7 +56,7 @@ export function formatReviewComments(
   }
 
   lines.push(
-    `Found ${comments.length} visible unresolved review comment${comments.length === 1 ? "" : "s"}.`,
+    `Found ${comments.length} selected review comment${comments.length === 1 ? "" : "s"}.`,
   );
   lines.push("");
 

@@ -156,9 +156,7 @@ function ReviewContextPreviewDialog({ onRequestClose }: ReviewContextSettingsDia
       }
 
       const settings = await getReviewContextSettings();
-      const comments = extractVisibleReviewComments({
-        includeResolvedComments: settings.includeResolvedComments,
-      });
+      const comments = extractVisibleReviewComments();
       const markdown = formatReviewComments(pullRequest, comments, { settings });
 
       if (cancelled) {
