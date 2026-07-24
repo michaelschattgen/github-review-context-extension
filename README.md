@@ -19,7 +19,7 @@ Repository: microsoft/aspire
 Pull request: #18317
 URL: https://github.com/microsoft/aspire/pull/18317
 
-Found 2 selected review comments.
+Found 2 selected review comments in 2 review threads.
 
 ## 1. src/Aspire.Cli/Utils/SdkInstallHelper.cs:26-34
 
@@ -40,6 +40,7 @@ Comment URL: https://github.com/microsoft/aspire/pull/18317#discussion_r34357284
 
 - Adds a floating copy button directly on GitHub pull request pages
 - Lets you choose which visible review comments to include
+- Groups comments and replies from the same review thread
 - Copies clean markdown with file paths, line numbers, reviewers, and links when available
 - Defaults resolved comments to unchecked while allowing them to be selected explicitly
 - Includes privacy-aware options for private repositories

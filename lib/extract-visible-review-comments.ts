@@ -3,6 +3,15 @@ import {
   isSelectableReviewComment,
 } from "./content/review-comment-selection";
 
+const COMMENT_SELECTOR = [
+  ".js-comment",
+  ".review-comment",
+  '[data-testid="comment-viewer"]',
+  '[data-testid="automated-review-comment"]',
+].join(", ");
+const anonymousThreadKeys = new WeakMap<HTMLElement, string>();
+let anonymousThreadKeySequence = 0;
+
 export type VisibleReviewComment = {
   author: string | null;
   body: string;
@@ -10,6 +19,8 @@ export type VisibleReviewComment = {
   lineNumber: number | null;
   lineRange: LineRange | null;
   lineRanges: LineRange[];
+  threadKey: string | null;
+  isReply: boolean;
   url: string | null;
 };
 
@@ -29,18 +40,7 @@ export function extractVisibleReviewComments(): VisibleReviewComment[] {
 }
 
 function findCommentElements(): HTMLElement[] {
-  const selectors = [
-    ".js-comment",
-    ".review-comment",
-    '[data-testid="comment-viewer"]',
-    '[data-testid="automated-review-comment"]',
-  ];
-
-  const elements = selectors.flatMap((selector) =>
-    Array.from(document.querySelectorAll<HTMLElement>(selector)),
-  );
-
-  return uniqueElements(elements);
+  return Array.from(document.querySelectorAll<HTMLElement>(COMMENT_SELECTOR));
 }
 
 function extractComment(element: HTMLElement): VisibleReviewComment | null {
@@ -60,6 +60,7 @@ function extractComment(element: HTMLElement): VisibleReviewComment | null {
 
   const lineRanges = extractLineRanges(element);
   const lineRange = lineRanges[0] ?? null;
+  const thread = findReviewThread(element);
 
   return {
     author: extractAuthor(element),
@@ -68,8 +69,61 @@ function extractComment(element: HTMLElement): VisibleReviewComment | null {
     lineNumber: lineRanges.at(-1)?.end ?? lineRange?.end ?? null,
     lineRange,
     lineRanges,
+    threadKey: thread ? extractThreadKey(thread) : null,
+    isReply: thread ? isReplyInThread(element, thread) : false,
     url: extractCommentUrl(element),
   };
+}
+
+function findReviewThread(element: HTMLElement): HTMLElement | null {
+  return (
+    element.closest<HTMLElement>(
+      "review-thread-collapsible, .js-resolvable-timeline-thread-container, .review-thread",
+    ) ?? element.closest<HTMLElement>(".js-line-comments, .js-inline-comments-container")
+  );
+}
+
+function extractThreadKey(thread: HTMLElement): string {
+  const inputThreadId = thread
+    .querySelector<HTMLInputElement>('input[name="pull_request_review_thread_id"]')
+    ?.value.trim();
+
+  if (inputThreadId) {
+    return `thread:${inputThreadId}`;
+  }
+
+  const markerThreadId = thread
+    .querySelector<HTMLElement>("[data-marker-navigation-comment-thread-id]")
+    ?.getAttribute("data-marker-navigation-comment-thread-id")
+    ?.trim();
+
+  if (markerThreadId) {
+    return `thread:${markerThreadId}`;
+  }
+
+  const threadAction = thread
+    .querySelector<HTMLFormElement>('form[action*="/threads/"]')
+    ?.action.match(/\/threads\/(\d+)/)?.[1];
+
+  if (threadAction) {
+    return `thread:${threadAction}`;
+  }
+
+  const existingKey = anonymousThreadKeys.get(thread);
+
+  if (existingKey) {
+    return existingKey;
+  }
+
+  const key = `dom-thread:${++anonymousThreadKeySequence}`;
+  anonymousThreadKeys.set(thread, key);
+  return key;
+}
+
+function isReplyInThread(element: HTMLElement, thread: HTMLElement): boolean {
+  const comments = Array.from(thread.querySelectorAll<HTMLElement>(COMMENT_SELECTOR));
+
+  return comments.indexOf(element) > 0;
 }
 
 function extractCommentBody(element: HTMLElement): string | null {

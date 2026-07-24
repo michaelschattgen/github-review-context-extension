@@ -6,6 +6,10 @@ type FormatReviewCommentsOptions = {
   settings: ReviewContextSettings;
 };
 
+type ReviewCommentThread = {
+  comments: VisibleReviewComment[];
+};
+
 export function formatReviewComments(
   pullRequest: PullRequestDescriptor,
   comments: VisibleReviewComment[],
@@ -15,6 +19,7 @@ export function formatReviewComments(
   const lines: string[] = [];
   const preText = normalizeOptionalText(settings.preText);
   const postText = normalizeOptionalText(settings.postText);
+  const threads = groupCommentsByThread(comments);
 
   if (preText) {
     lines.push(preText, "");
@@ -56,31 +61,40 @@ export function formatReviewComments(
   }
 
   lines.push(
-    `Found ${comments.length} selected review comment${comments.length === 1 ? "" : "s"}.`,
+    `Found ${comments.length} selected review comment${comments.length === 1 ? "" : "s"} in ${threads.length} review thread${threads.length === 1 ? "" : "s"}.`,
   );
   lines.push("");
 
-  comments.forEach((comment, index) => {
-    const location = formatLocation(comment, settings);
-    const shouldIncludeCommentUrl =
-      settings.includeCommentLinks &&
-      comment.url &&
-      (!settings.disableCommentLinksForPrivateRepositories || pullRequest.visibility !== "private");
+  threads.forEach((thread, index) => {
+    const firstComment = thread.comments[0];
+    const location = formatLocation(firstComment, settings);
 
     lines.push(`## ${index + 1}. ${location}`);
 
-    if (settings.includeReviewerName && comment.author) {
-      lines.push(`by @${comment.author}`);
+    if (thread.comments.length > 1) {
+      lines.push(`${thread.comments.length} selected comments in this thread.`, "");
     }
 
-    if (shouldIncludeCommentUrl) {
-      lines.push(`Comment URL: ${comment.url}`);
-      lines.push("");
-    }
+    let replyNumber = 0;
+    const replyCount = thread.comments.filter((comment) => comment.isReply).length;
 
-    lines.push("");
-    lines.push(formatBlockquote(comment.body));
-    lines.push("");
+    thread.comments.forEach((comment) => {
+      if (comment.isReply) {
+        replyNumber++;
+      }
+
+      const showThreadRole = thread.comments.length > 1 || comment.isReply;
+
+      if (showThreadRole) {
+        lines.push(
+          comment.isReply
+            ? `### Reply${replyCount > 1 ? ` ${replyNumber}` : ""}`
+            : "### Comment",
+        );
+      }
+
+      appendComment(lines, pullRequest, comment, settings);
+    });
   });
 
   lines.push("---");
@@ -90,6 +104,46 @@ export function formatReviewComments(
   }
 
   return lines.join("\n");
+}
+
+function groupCommentsByThread(comments: VisibleReviewComment[]): ReviewCommentThread[] {
+  const threads = new Map<string, ReviewCommentThread>();
+
+  comments.forEach((comment, index) => {
+    const key = comment.threadKey ?? `comment:${index}`;
+    const thread = threads.get(key);
+
+    if (thread) {
+      thread.comments.push(comment);
+      return;
+    }
+
+    threads.set(key, { comments: [comment] });
+  });
+
+  return Array.from(threads.values());
+}
+
+function appendComment(
+  lines: string[],
+  pullRequest: PullRequestDescriptor,
+  comment: VisibleReviewComment,
+  settings: ReviewContextSettings,
+): void {
+  const shouldIncludeCommentUrl =
+    settings.includeCommentLinks &&
+    comment.url &&
+    (!settings.disableCommentLinksForPrivateRepositories || pullRequest.visibility !== "private");
+
+  if (settings.includeReviewerName && comment.author) {
+    lines.push(`by @${comment.author}`);
+  }
+
+  if (shouldIncludeCommentUrl) {
+    lines.push(`Comment URL: ${comment.url}`);
+  }
+
+  lines.push("", formatBlockquote(comment.body), "");
 }
 
 function normalizeOptionalText(value: string): string {
