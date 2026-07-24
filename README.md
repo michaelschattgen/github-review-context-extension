@@ -58,6 +58,7 @@ You can configure output from the extension popup or from the inline settings me
 
 Available options include:
 
+- automatically load hidden review conversations
 - include or omit PR metadata
 - include or omit reviewer names and locations
 - include or suppress links for private repositories

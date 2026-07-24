@@ -1,6 +1,7 @@
 import { browser } from "wxt/browser";
 
 export type ReviewContextSettings = {
+  autoLoadHiddenComments: boolean;
   includeRepositoryName: boolean;
   includePullRequestNumber: boolean;
   includePullRequestUrl: boolean;
@@ -22,6 +23,7 @@ type ExtensionStorageArea = {
 const STORAGE_KEY = "reviewContextSettings";
 
 export const defaultReviewContextSettings: ReviewContextSettings = {
+  autoLoadHiddenComments: false,
   includeRepositoryName: true,
   includePullRequestNumber: true,
   includePullRequestUrl: true,
@@ -77,6 +79,8 @@ function isReviewContextSettings(value: unknown): value is ReviewContextSettings
   const candidate = value as Partial<ReviewContextSettings>;
 
   return (
+    (candidate.autoLoadHiddenComments === undefined ||
+      typeof candidate.autoLoadHiddenComments === "boolean") &&
     (candidate.includeRepositoryName === undefined ||
       typeof candidate.includeRepositoryName === "boolean") &&
     (candidate.includePullRequestNumber === undefined ||

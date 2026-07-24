@@ -12,6 +12,12 @@ type BooleanSettingKey = {
 
 export const generalSettingFields: ReviewContextBooleanSettingField[] = [
   {
+    key: "autoLoadHiddenComments",
+    label: "Automatically load hidden comments",
+    description:
+      "Recursively load GitHub's hidden review conversations and select unresolved comments.",
+  },
+  {
     key: "includeRepositoryName",
     label: "Include repository name",
     description: "Adds the owner and repository to the copied output header.",

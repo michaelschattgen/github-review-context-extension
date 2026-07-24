@@ -1,3 +1,5 @@
+import { HIDDEN_REVIEW_COMMENTS_FORM_SELECTOR } from "./load-hidden-review-comments";
+
 const COMMENT_SELECTION_ATTRIBUTE = "data-pr-review-copier-selected";
 const COMMENT_SELECTION_CONTROL_ATTRIBUTE = "data-pr-review-copier-selection-control";
 const COMMENT_SELECTION_MOUNT_ATTRIBUTE = "data-pr-review-copier-selection-mount";
@@ -188,7 +190,10 @@ function isCommentElementOrDescendant(node: Node): boolean {
   return Boolean(
     node.matches(COMMENT_SELECTOR) ||
       node.closest(COMMENT_SELECTOR) ||
-      node.querySelector(COMMENT_SELECTOR),
+      node.querySelector(COMMENT_SELECTOR) ||
+      node.matches(HIDDEN_REVIEW_COMMENTS_FORM_SELECTOR) ||
+      node.closest(HIDDEN_REVIEW_COMMENTS_FORM_SELECTOR) ||
+      node.querySelector(HIDDEN_REVIEW_COMMENTS_FORM_SELECTOR),
   );
 }
 
