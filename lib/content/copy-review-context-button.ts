@@ -28,7 +28,10 @@ export function ensureCopyReviewContextButton(
   primaryButton.id = BUTTON_ID;
   resetButtonBehavior(primaryButton);
   replacePrimaryButtonLabel(primaryButton, DEFAULT_BUTTON_LABEL);
-  primaryButton.addEventListener("click", async () => {
+  primaryButton.addEventListener("click", async (event) => {
+    event.preventDefault();
+    event.stopPropagation();
+
     await onClick(primaryButton);
   });
 
@@ -88,42 +91,24 @@ export function updateCopyReviewContextButtonLabel(selectedCount: number): void 
 }
 
 function createButtonGroup(): HTMLElement {
-  const template = findButtonGroupTemplate();
-
-  if (template) {
-    return template.cloneNode(true) as HTMLElement;
-  }
-
   const group = document.createElement("div");
   group.setAttribute("data-component", "ButtonGroup");
-  group.className =
-    document.querySelector<HTMLElement>('[data-component="ButtonGroup"]')?.className ?? "ButtonGroup";
+  group.className = joinClasses(
+    "ButtonGroup",
+    findPrimerClass("prc-ButtonGroup-ButtonGroup-"),
+  );
 
   const primaryWrapper = document.createElement("div");
+  primaryWrapper.className = findPrimerClass("prc-ButtonGroup-Item-") ?? "";
   primaryWrapper.appendChild(createFallbackPrimaryButton());
 
   const toggleWrapper = document.createElement("div");
+  toggleWrapper.className = findPrimerClass("prc-ButtonGroup-Item-") ?? "";
   toggleWrapper.appendChild(createFallbackToggleButton());
 
   group.append(primaryWrapper, toggleWrapper);
 
   return group;
-}
-
-function findButtonGroupTemplate(): HTMLElement | null {
-  const primerSplitButton = document.querySelector<HTMLElement>(
-    '[data-component="ButtonGroup"]:has(button[data-component="Button"]):has(button[data-component="IconButton"])',
-  );
-
-  if (primerSplitButton) {
-    return primerSplitButton;
-  }
-
-  const legacySplitButton = document.querySelector<HTMLElement>(
-    '[class*="ButtonGroup"]:has(button[class*="ButtonBase"]):has(button[class*="IconButton"])',
-  );
-
-  return legacySplitButton;
 }
 
 function getPrimaryButton(buttonGroup: HTMLElement): HTMLButtonElement {
@@ -206,14 +191,20 @@ function createFallbackPrimaryButton(): HTMLButtonElement {
   button.setAttribute("data-loading", "false");
   button.setAttribute("data-size", "medium");
   button.setAttribute("data-variant", "default");
-  button.className = "Button Button--secondary";
+  button.className = joinClasses(
+    "Button Button--secondary",
+    findPrimerClass("prc-Button-ButtonBase-"),
+  );
 
   const content = document.createElement("span");
   content.setAttribute("data-component", "buttonContent");
+  content.setAttribute("data-align", "center");
+  content.className = findPrimerClass("prc-Button-ButtonContent-") ?? "";
 
   const label = document.createElement("span");
   label.setAttribute("data-component", "text");
   label.setAttribute("data-role", LABEL_ROLE);
+  label.className = findPrimerClass("prc-Button-Label-") ?? "";
   label.textContent = DEFAULT_BUTTON_LABEL;
 
   content.appendChild(label);
@@ -230,10 +221,26 @@ function createFallbackToggleButton(): HTMLButtonElement {
   button.setAttribute("data-no-visuals", "true");
   button.setAttribute("data-size", "medium");
   button.setAttribute("data-variant", "default");
-  button.className = "Button Button--secondary Button--iconOnly";
+  button.className = joinClasses(
+    "Button Button--secondary Button--iconOnly",
+    findPrimerClass("prc-Button-ButtonBase-"),
+    findPrimerClass("prc-Button-IconButton-"),
+  );
   button.appendChild(createChevronIcon());
 
   return button;
+}
+
+function findPrimerClass(prefix: string): string | null {
+  const element = document.querySelector<HTMLElement>(`[class*="${prefix}"]`);
+
+  return (
+    Array.from(element?.classList ?? []).find((className) => className.startsWith(prefix)) ?? null
+  );
+}
+
+function joinClasses(...classNames: Array<string | null>): string {
+  return classNames.filter((className): className is string => Boolean(className)).join(" ");
 }
 
 function createChevronIcon(): SVGSVGElement {
