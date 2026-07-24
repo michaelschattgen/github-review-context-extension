@@ -19,7 +19,7 @@ export default defineConfig({
       gecko: {
         id: "github-review-context@schattgen.nl",
         data_collection_permissions: {
-          required: ["technicalAndInteraction"],
+          required: ["none"],
           optional: [],
         },
       },
